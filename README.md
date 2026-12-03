@@ -13,20 +13,6 @@
 
 > **Status note:** items marked **TODO** still need to be completed from the GitHub repository and project. Where this report contains simulated results, they are labelled as simulated and are not presented as actual test execution or actual code fixes.
 
-## Repository Contents
-
-```text
-CMS-SQA-GroupName/
-├── README.md        (this quality report)
-├── SQA_PLAN.md
-├── TEST_CASES.md
-└── screenshots/
-    ├── project-board.png
-    ├── backlog.png
-    ├── qa-tasks.png
-    ├── defect-tracking.png
-    └── quality-charts.png
-```
 
 ## Group Contribution
 
