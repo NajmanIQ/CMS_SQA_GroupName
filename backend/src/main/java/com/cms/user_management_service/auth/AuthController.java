@@ -28,4 +28,10 @@ public class AuthController {
         RegisterResponse body = new RegisterResponse(user.fullName(), user.email(), "Registration successful");
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
+
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        String token = userService.login(request.email(), request.password());
+        return new LoginResponse(token, userService.sessionTtlSeconds());
+    }
 }

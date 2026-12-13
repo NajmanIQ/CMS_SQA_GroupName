@@ -1,0 +1,22 @@
+<header class="topbar">
+  <a class="brand" routerLink="/conferences">Conference Management System</a>
+  <nav>
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/conferences" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Conferences</a>
+      @if (auth.isOrganiser()) {
+        <a routerLink="/conferences/new" routerLinkActive="active">New conference</a>
+      }
+      @if (auth.profile(); as p) {
+        <span class="who">{{ p.fullName }} <span class="badge">{{ p.role }}</span></span>
+      }
+      <button type="button" class="link" (click)="auth.logout()">Log out</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Log in</a>
+      <a routerLink="/register" routerLinkActive="active">Register</a>
+    }
+  </nav>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>
