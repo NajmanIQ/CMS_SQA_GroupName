@@ -25,10 +25,14 @@ public class SessionStore {
     private final SecureRandom random = new SecureRandom();
 
     public String create(String email) {
+        Instant now = Instant.now();
+        // Remove expired sessions now and then, so the map does not grow forever.
+        sessions.values().removeIf(session -> now.isAfter(session.expiresAt()));
+
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        sessions.put(token, new Session(email, Instant.now().plus(TTL)));
+        sessions.put(token, new Session(email, now.plus(TTL)));
         return token;
     }
 

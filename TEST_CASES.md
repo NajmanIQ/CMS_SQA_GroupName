@@ -1,4 +1,3 @@
-
 # PART B – TASK B3: DEVELOP TEST CASES
 
 ## Conference Management System (CMS)
@@ -7,7 +6,7 @@
 
 This document contains the test cases developed for the Conference Management System (CMS). The purpose of these test cases is to verify that the selected system modules meet their specified functional and software quality requirements.
 
-The test cases are based on the six user stories documented in the Software Quality Assurance (SQA) Plan.
+The test cases are based on the six user stories documented in the Software Quality Assurance (SQA) Plan (`SQA_PLAN.md`).
 
 The selected modules are:
 
@@ -15,20 +14,23 @@ The selected modules are:
 2. Conference Management
 3. Conference Registration
 
-Since the CMS is a proposed system and has not been fully implemented, the test results in this document use simulated testing scenarios. These results demonstrate the expected system behaviour and do not represent actual execution against a working CMS.
+### Important: Simulated Results
+
+The CMS is a proposed system and has not been implemented. **No test in this document has been executed against a working CMS.**
+
+- Results marked **Pass (Simulated)** show the expected behaviour of the system. They are simulated scenarios and are not actual test execution.
+- Test cases marked **Not Tested** have not been run or simulated yet. Their Actual Result will be completed when they are executed or simulated, and their status will be changed to Pass or Fail.
 
 ## 2. Testing Approach
 
 The test cases cover positive and negative testing scenarios to evaluate the system's functionality, security, reliability, and data validation.
 
-The following testing techniques are applied:
-
-- **Positive Testing:** Verify that the system accepts valid inputs and processes requests correctly.
-- **Negative Testing:** Verify that the system rejects invalid inputs and unauthorised requests.
-- **Validation Testing:** Verify that required fields and input formats are properly checked.
-- **Security Testing:** Verify that only authorised users can access restricted functions.
-- **Data Integrity Testing:** Verify that information is stored and maintained correctly.
-- **Duplicate Testing:** Verify that duplicate accounts, conferences, and registrations are prevented.
+- **Positive Testing:** Verify that the system accepts valid inputs and processes requests correctly (TC-01 to TC-06).
+- **Negative Testing:** Verify that the system rejects invalid inputs and unauthorised requests (TC-02, TC-06 to TC-10).
+- **Validation Testing:** Verify that required fields and input formats are properly checked (TC-01, TC-03, TC-07).
+- **Security Testing:** Verify that only authorised users can access restricted functions (TC-02, TC-09).
+- **Data Integrity Testing:** Verify that information is stored and maintained correctly (TC-04, TC-05).
+- **Duplicate Testing:** Verify that duplicate accounts, conferences, and registrations are prevented (TC-06, TC-07, TC-08).
 
 ## 3. Test Cases
 
@@ -88,7 +90,7 @@ The following testing techniques are applied:
 **Expected Result:**
 
 - The system authenticates users with valid credentials.
-- The user is redirected to the appropriate dashboard based on their role.
+- The user is directed to the functions allowed by their role.
 - The system rejects incorrect credentials.
 - An appropriate error message is displayed without exposing sensitive information.
 
@@ -158,7 +160,6 @@ The following testing techniques are applied:
 - The updated conference information is saved correctly.
 - The new information is displayed when the conference details are reopened.
 - A successful update confirmation message is displayed.
-- Unauthorised users cannot modify conference information.
 
 | Field | Description |
 |---|---|
@@ -229,37 +230,166 @@ The following testing techniques are applied:
 | Actual Result | Simulated: The system detects the existing registration and prevents a second active registration record from being created. |
 | Test Status | Pass (Simulated) |
 
+### TC-07: Reject Invalid and Duplicate Registration Data (Negative)
+
+| Field | Description |
+|---|---|
+| Test Case ID | TC-07 |
+| Related User Story | US-01: User Registration |
+| Module | User Management |
+| Test Objective | Verify that the system rejects registration with missing required fields, an invalid email format, or an email address that is already registered. |
+| Preconditions | A user account with the email `existing.user@example.com` already exists. The registration service is available. |
+
+**Test Steps:**
+
+1. Open the user registration page.
+2. Leave a required field (for example, full name) empty and click Register.
+3. Enter an invalid email format (for example, `user@`) with all other fields valid and click Register.
+4. Enter the already registered email `existing.user@example.com` with all other fields valid and click Register.
+5. Check the system response for each attempt.
+
+**Expected Result:**
+
+- The missing required field is rejected with a message that identifies the field.
+- The invalid email format is rejected with a clear message.
+- The duplicate email address is rejected.
+- No new user account is created in any of the three attempts.
+- Error messages do not expose sensitive information.
+
+| Field | Description |
+|---|---|
+| Actual Result | Not yet executed. |
+| Test Status | Not Tested |
+
+### TC-08: Reject Duplicate Conference Code (Negative)
+
+| Field | Description |
+|---|---|
+| Test Case ID | TC-08 |
+| Related User Story | US-03: Conference Creation |
+| Module | Conference Management |
+| Test Objective | Verify that the system prevents an organiser from creating a conference with a conference code that already exists. |
+| Preconditions | The user is logged in with an organiser role. A conference with code `CONF-2027` already exists. |
+
+**Test Steps:**
+
+1. Log in using an organiser account.
+2. Navigate to the Create Conference option.
+3. Enter a valid title, date, venue, and description.
+4. Enter the existing conference code `CONF-2027`.
+5. Click the Submit button.
+6. Check the system response and the conference listing.
+
+**Expected Result:**
+
+- The system rejects the duplicate conference code.
+- A clear message explains that the code is already in use.
+- No new conference record is created.
+- The existing conference is not changed.
+
+| Field | Description |
+|---|---|
+| Actual Result | Not yet executed. |
+| Test Status | Not Tested |
+
+### TC-09: Unauthorised User Cannot Update Conference (Security)
+
+| Field | Description |
+|---|---|
+| Test Case ID | TC-09 |
+| Related User Story | US-04: Update Conference Information |
+| Module | Conference Management |
+| Test Objective | Verify that a user without the organiser role cannot modify conference information, either through the interface or by calling the API directly. |
+| Preconditions | A conference record exists. A participant account (non-organiser) is available. |
+
+**Test Steps:**
+
+1. Log in using a participant account.
+2. Check whether the Edit Conference option is available for the conference.
+3. Send an update request for the conference directly to the Conference Management API using the participant's session.
+4. Send the same update request without any login session.
+5. Reopen the conference details and compare them with the original data.
+
+**Expected Result:**
+
+- The Edit Conference option is not available to the participant.
+- The direct API request from the participant is rejected as forbidden.
+- The request without a login session is rejected as unauthenticated.
+- The conference information is unchanged.
+
+| Field | Description |
+|---|---|
+| Actual Result | Not yet executed. |
+| Test Status | Not Tested |
+
+### TC-10: Reject Registration for Closed or Non-Existent Conference (Negative)
+
+| Field | Description |
+|---|---|
+| Test Case ID | TC-10 |
+| Related User Story | US-05: Register for Conference |
+| Module | Conference Registration |
+| Test Objective | Verify that the system does not allow registration for a conference that is closed or does not exist. |
+| Preconditions | The participant is logged in. A conference with registration closed exists. |
+
+**Test Steps:**
+
+1. Log in using a participant account.
+2. Select the conference with registration closed and attempt to register.
+3. Send a registration request for a conference ID that does not exist.
+4. Check the system response and the participant's registration records.
+
+**Expected Result:**
+
+- The closed conference registration is rejected with a clear message.
+- The request for a non-existent conference is rejected.
+- No registration record is created in either case.
+
+| Field | Description |
+|---|---|
+| Actual Result | Not yet executed. |
+| Test Status | Not Tested |
+
 ## 4. Test Case Summary
 
-The following table summarises the six test cases developed for the CMS.
+| Test Case ID | User Story | Module | Testing Focus | Type | Status |
+|---|---|---|---|---|---|
+| TC-01 | US-01 | User Management | Account registration | Positive | Pass (Simulated) |
+| TC-02 | US-02 | User Management | Authentication and security | Positive and negative | Pass (Simulated) |
+| TC-03 | US-03 | Conference Management | Conference creation | Positive | Pass (Simulated) |
+| TC-04 | US-04 | Conference Management | Conference information updates | Positive | Pass (Simulated) |
+| TC-05 | US-05 | Conference Registration | Participant registration | Positive | Pass (Simulated) |
+| TC-06 | US-06 | Conference Registration | Duplicate prevention | Negative | Pass (Simulated) |
+| TC-07 | US-01 | User Management | Validation and duplicate email | Negative | Not Tested |
+| TC-08 | US-03 | Conference Management | Duplicate conference code | Negative | Not Tested |
+| TC-09 | US-04 | Conference Management | Access control on update | Security | Not Tested |
+| TC-10 | US-05 | Conference Registration | Closed or non-existent conference | Negative | Not Tested |
 
-| Test Case ID | User Story | Module | Testing Focus | Simulated Status |
-|---|---|---|---|---|
-| TC-01 | US-01 | User Management | Account registration | Pass |
-| TC-02 | US-02 | User Management | Authentication and security | Pass |
-| TC-03 | US-03 | Conference Management | Conference creation | Pass |
-| TC-04 | US-04 | Conference Management | Conference information updates | Pass |
-| TC-05 | US-05 | Conference Registration | Participant registration | Pass |
-| TC-06 | US-06 | Conference Registration | Duplicate prevention | Pass |
+Status counts: 6 Pass (Simulated), 0 Fail, 4 Not Tested.
 
 ## 5. Test Coverage
 
-The six test cases cover all six user stories identified in the SQA Plan.
+The ten test cases cover all six user stories. Every user story has at least one test case.
+
+| User Story | Test Cases |
+|---|---|
+| US-01 | TC-01, TC-07 |
+| US-02 | TC-02 |
+| US-03 | TC-03, TC-08 |
+| US-04 | TC-04, TC-09 |
+| US-05 | TC-05, TC-10 |
+| US-06 | TC-06 |
 
 | Quality Attribute | Related Test Cases |
 |---|---|
-| Security | TC-02, TC-04, TC-05 |
-| Reliability | TC-01, TC-03, TC-04, TC-05, TC-06 |
-| Usability | TC-01, TC-02, TC-05, TC-06 |
+| Security | TC-02, TC-09 |
+| Reliability | TC-01, TC-03, TC-04, TC-05, TC-06, TC-07, TC-08, TC-10 |
+| Usability | TC-01, TC-02, TC-05, TC-06, TC-07 |
 
-The test cases also evaluate input validation, authentication, authorisation, data integrity, and duplicate prevention.
+Coverage gaps: US-02 has a single combined test case. Further cases for wrong-role access and access to protected functions without login can be added during test execution.
 
 ## 6. Conclusion
 
-The six test cases provide a structured approach to evaluating the functional and quality requirements of the Conference Management System.
+The ten test cases provide a structured approach to evaluating the functional and quality requirements of the Conference Management System. Each test case is linked to a user story so that testing is based on defined requirements.
 
-Each test case is linked to a corresponding user story to ensure that the testing activities are based on defined system requirements.
-
-The simulated testing scenarios demonstrate how the CMS is expected to behave under valid and invalid conditions. They also provide a foundation for future test execution when the system is implemented.
-
-Overall, these test cases support Software Quality Assurance by helping the project team identify potential defects, verify system requirements, and evaluate whether the proposed CMS meets its defined software quality objectives.
+Six test cases have simulated results that show expected behaviour. Four test cases have not been tested. When the CMS or a prototype exists, all test cases should be executed, and any Fail results should be logged as defects in GitHub Issues and linked back to the relevant test case.

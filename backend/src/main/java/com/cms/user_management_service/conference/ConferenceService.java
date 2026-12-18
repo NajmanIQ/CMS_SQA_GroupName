@@ -66,6 +66,7 @@ public class ConferenceService {
                 blankToNull(request.description()),
                 request.venue().trim(),
                 request.startDate(),
+                request.registrationOpen(),
                 Instant.now());
         repository.saveAndFlush(entity);
         return toResponse(entity);
@@ -81,6 +82,7 @@ public class ConferenceService {
 
     private ConferenceResponse toResponse(ConferenceEntity e) {
         return new ConferenceResponse(e.getId(), e.getCode(), e.getTitle(), e.getDescription(),
-                e.getVenue(), e.getStartDate(), e.getCreatedBy(), e.getCreatedAt(), e.getUpdatedAt());
+                e.getVenue(), e.getStartDate(), e.isRegistrationOpen(),
+                e.getCreatedBy(), e.getCreatedAt(), e.getUpdatedAt());
     }
 }
