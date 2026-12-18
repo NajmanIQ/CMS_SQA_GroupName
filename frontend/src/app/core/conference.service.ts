@@ -10,6 +10,7 @@ export interface Conference {
   description: string | null;
   venue: string;
   startDate: string; // YYYY-MM-DD
+  registrationOpen: boolean;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -28,6 +29,7 @@ export interface UpdateConference {
   description: string;
   venue: string;
   startDate: string | null;
+  registrationOpen: boolean;
 }
 
 export interface ActionResponse {

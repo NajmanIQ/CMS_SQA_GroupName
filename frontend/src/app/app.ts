@@ -12,7 +12,13 @@ export class App {
   protected readonly auth = inject(AuthService);
 
   constructor() {
-    // After a page refresh the token is still in sessionStorage; load the profile so the menu shows the role.
-    this.auth.ensureProfile().subscribe();
+    // After a page refresh the token is restored, but the profile (name, role) must be loaded again.
+    if (this.auth.isLoggedIn()) {
+      this.auth.ensureProfile().subscribe();
+    }
+  }
+
+  protected logout(): void {
+    this.auth.logout();
   }
 }

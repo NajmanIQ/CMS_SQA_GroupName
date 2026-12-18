@@ -32,6 +32,10 @@ public class ConferenceEntity {
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
+    // Nullable on purpose: conferences saved before this column existed have no value and count as open.
+    @Column(name = "registration_open")
+    private Boolean registrationOpen;
+
     @Column(name = "created_by", nullable = false, length = 254)
     private String createdBy;
 
@@ -51,17 +55,25 @@ public class ConferenceEntity {
         this.description = description;
         this.venue = venue;
         this.startDate = startDate;
+        this.registrationOpen = true;
         this.createdBy = createdBy;
         this.createdAt = now;
         this.updatedAt = now;
     }
 
-    /** The code is the conference's identifier, so it cannot be changed here. */
-    public void update(String title, String description, String venue, LocalDate startDate, Instant now) {
+    /**
+     * The code is the conference's identifier, so it cannot be changed here.
+     * Pass null for registrationOpen to leave it unchanged.
+     */
+    public void update(String title, String description, String venue, LocalDate startDate,
+                       Boolean registrationOpen, Instant now) {
         this.title = title;
         this.description = description;
         this.venue = venue;
         this.startDate = startDate;
+        if (registrationOpen != null) {
+            this.registrationOpen = registrationOpen;
+        }
         this.updatedAt = now;
     }
 
@@ -71,6 +83,7 @@ public class ConferenceEntity {
     public String getDescription() { return description; }
     public String getVenue() { return venue; }
     public LocalDate getStartDate() { return startDate; }
+    public boolean isRegistrationOpen() { return registrationOpen == null || registrationOpen; }
     public String getCreatedBy() { return createdBy; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

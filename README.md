@@ -208,15 +208,15 @@ The full plan is in [`SQA_PLAN.md`](SQA_PLAN.md). It covers the project overview
 
 ### 3.3 Test Cases (Task B3)
 
-Ten test cases are documented in [`TEST_CASES.md`](TEST_CASES.md) and cover all six user stories. The CMS is not implemented, so no test has been executed against a working system. Results marked "Pass (Simulated)" are simulated, and four test cases are marked "Not Tested".
+Ten test cases are documented in [`TEST_CASES.md`](TEST_CASES.md) and cover all six user stories. All ten were run as automated API tests on 2026-12-19 using `mvn test` (26 backend tests in total, 0 failures). The tests call the REST API against an in-memory H2 database. They do not cover the Angular user interface or the live Supabase database.
 
 | Status | Count |
 |---|---|
-| Pass (Simulated) | 6 |
+| Pass (Automated) | 10 |
 | Fail | 0 |
-| Not Tested | 4 |
+| Not Tested | 0 |
 
-> **TODO:** update this table if test statuses change (for example, if a test is marked Fail to support a defect report in Part C).
+> **Note:** the system is a simplified monolith (Spring Boot with feature packages), not the microservice design proposed in Section 2. This is a deliberate simplification for the assignment.
 
 ### 3.4 Quality Tracking Configuration (Task B4)
 

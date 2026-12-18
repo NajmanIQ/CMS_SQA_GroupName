@@ -38,6 +38,7 @@ public final class ConferenceDtos {
             LocalDate startDate
     ) { }
 
+    /** registrationOpen is optional: leave it out (null) to keep the current value. */
     public record UpdateConferenceRequest(
 
             @NotBlank(message = "Title is required")
@@ -52,7 +53,9 @@ public final class ConferenceDtos {
             String venue,
 
             @NotNull(message = "Start date is required")
-            LocalDate startDate
+            LocalDate startDate,
+
+            Boolean registrationOpen
     ) { }
 
     public record ConferenceResponse(
@@ -62,6 +65,7 @@ public final class ConferenceDtos {
             String description,
             String venue,
             LocalDate startDate,
+            boolean registrationOpen,
             String createdBy,
             Instant createdAt,
             Instant updatedAt
