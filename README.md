@@ -18,8 +18,8 @@
 
 | Member | Responsibilities | Contributions |
 |---|---|---|
-| Najman | Project Manager, Software Tester | **TODO: describe actual contributions** |
-| Ng | Developer, Quality Reviewer | **TODO: describe actual contributions** |
+| Najman | Project Manager, Developer | **TODO: describe actual contributions** |
+| Khai | Software Tester, Quality Reviewer | **TODO: describe actual contributions** |
 
 ---
 
@@ -88,9 +88,9 @@ These are team responsibilities, not separate GitHub permission roles. Each memb
 | Responsibility | Member | Duties |
 |---|---|---|
 | Project Manager | Najman | Maintains the SQA Plan and board, plans the schedule, triages defects, prepares the final quality report |
-| Software Tester | Najman | Designs and executes test cases, logs defects, retests fixes, runs regression tests |
-| Developer | Ng | Implements user stories, opens pull requests, fixes assigned defects |
-| Quality Reviewer | Ng | Maintains documentation, collects and analyses quality metrics, prepares weekly status reports |
+| Developer | Najman | Implements user stories and automated tests, opens pull requests, fixes assigned defects |
+| Software Tester | Khai | Designs and executes test cases, logs defects, retests fixes, runs regression tests |
+| Quality Reviewer | Khai | Maintains documentation, collects and analyses quality metrics, prepares weekly status reports |
 
 Pull requests are reviewed by Najman so that no one approves their own work.
 
@@ -114,12 +114,12 @@ The project board uses a custom **Status** field:
 
 | ID | Module | User Story | Priority | Assignee | Status |
 |---|---|---|---|---|---|
-| US-01 | User Management | As a new user, I want to register an account so that I can access the CMS. | High | Ng | To Do |
-| US-02 | User Management | As a registered user, I want to log in securely so that I can access functions permitted by my role. | High | Ng | To Do |
-| US-03 | Conference Management | As a conference organiser, I want to create a conference so that participants can discover and register for it. | High | Ng | To Do |
-| US-04 | Conference Management | As a conference organiser, I want to update conference information so that participants see accurate details. | Medium | Ng | To Do |
-| US-05 | Conference Registration | As an authenticated participant, I want to register for an available conference so that I can attend the event. | High | Ng | To Do |
-| US-06 | Conference Registration | As a participant, I want the system to prevent duplicate registrations so that my attendance record remains accurate. | Medium | Ng | To Do |
+| US-01 | User Management | As a new user, I want to register an account so that I can access the CMS. | High | Najman | To Do |
+| US-02 | User Management | As a registered user, I want to log in securely so that I can access functions permitted by my role. | High | Najman | To Do |
+| US-03 | Conference Management | As a conference organiser, I want to create a conference so that participants can discover and register for it. | High | Najman | To Do |
+| US-04 | Conference Management | As a conference organiser, I want to update conference information so that participants see accurate details. | Medium | Najman | To Do |
+| US-05 | Conference Registration | As an authenticated participant, I want to register for an available conference so that I can attend the event. | High | Najman | To Do |
+| US-06 | Conference Registration | As a participant, I want the system to prevent duplicate registrations so that my attendance record remains accurate. | Medium | Najman | To Do |
 
 The acceptance criteria for each story are in Section 3.2 of `SQA_PLAN.md` and in each GitHub issue.
 
@@ -197,10 +197,10 @@ The full plan is in [`SQA_PLAN.md`](SQA_PLAN.md). It covers the project overview
 
 | QA Task | Title | Linked User Story | Owner |
 |---|---|---|---|
-| QA-01 | Review user registration requirements and validation rules | US-01 | Ng |
-| QA-02 | Review authentication and access-control requirements | US-02 | Ng |
+| QA-01 | Review user registration requirements and validation rules | US-01 | Khai |
+| QA-02 | Review authentication and access-control requirements | US-02 | Khai |
 | QA-03 | Verify input validation and duplicate conference code rule | US-03 | Najman |
-| QA-04 | Review conference update authorisation requirements | US-04 | Ng |
+| QA-04 | Review conference update authorisation requirements | US-04 | Khai |
 | QA-05 | Prepare test cases for conference registration | US-05 | Najman |
 | QA-06 | Verify duplicate registration prevention rules | US-06 | Najman |
 

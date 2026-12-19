@@ -1,0 +1,6 @@
+
+### Local helper files (not part of the project) ###
+Claude outputs/
+_to_delete/
+.env
+*.env
