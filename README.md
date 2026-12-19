@@ -19,7 +19,7 @@
 | Member | Responsibilities | Contributions |
 |---|---|---|
 | Najman | Project Manager, Developer | **TODO: describe actual contributions** |
-| Khai | Software Tester, Quality Reviewer | **TODO: describe actual contributions** |
+| Khai | Software Tester, Quality Reviewer | I created the six user stories US-01 to US-06 (#1 to #6) and logged the five defects BUG-01 to BUG-05 (#16 to #20). Three of them (BUG-01 to BUG-03) are real defects found by code review and are still open; two (BUG-04, BUG-05) are clearly labelled simulated defects used to demonstrate the workflow. As tester, I retested BUG-04 (#19), recorded the simulated fix as verified and closed it. I recorded a failed retest on BUG-05 (#20) and reopened it. I reviewed Sections 3 to 6 of this report against the code, the automated test results and the GitHub issues, and corrected statements that did not match, such as the claim that all defects were simulated. **TODO (Khai): add the manual UI test (Task B) and QA-01, QA-02 and QA-04 (#9, #10, #12) only if completed.** |
 
 ---
 
@@ -193,22 +193,28 @@ Three quality objectives are defined for the three selected modules: User Manage
 
 The full plan is in [`SQA_PLAN.md`](SQA_PLAN.md). It covers the project overview, quality objectives, selected modules, QA activities, team responsibilities, testing strategy, defect management procedures, and quality monitoring and reporting procedures.
 
-**QA tasks** (GitHub Issues, Issue Type: QA Task, each linked to a user story):
+> **TODO (review finding):** `SQA_PLAN.md` in the repository currently contains a copy of the test cases (it starts with "PART B – TASK B3: DEVELOP TEST CASES"), not the SQA plan. The real plan must be committed before submission. Section 2.4 and the QA issues #9 to #14 also refer to "Section 3.2 of `SQA_PLAN.md`", which does not exist yet.
 
-| QA Task | Title | Linked User Story | Owner |
-|---|---|---|---|
-| QA-01 | Review user registration requirements and validation rules | US-01 | Khai |
-| QA-02 | Review authentication and access-control requirements | US-02 | Khai |
-| QA-03 | Verify input validation and duplicate conference code rule | US-03 | Najman |
-| QA-04 | Review conference update authorisation requirements | US-04 | Khai |
-| QA-05 | Prepare test cases for conference registration | US-05 | Najman |
-| QA-06 | Verify duplicate registration prevention rules | US-06 | Najman |
+**QA tasks** (GitHub Issues #9 to #14, each linked to a user story in its description):
+
+| QA Task | Issue | Title | Linked User Story | Owner |
+|---|---|---|---|---|
+| QA-01 | #9 | Review user registration requirements and validation rules | US-01 (#1) | Khai |
+| QA-02 | #10 | Review authentication and access-control requirements | US-02 (#2) | Khai |
+| QA-03 | #11 | Verify input validation and duplicate conference code rule | US-03 (#3) | Najman |
+| QA-04 | #12 | Review conference update authorisation requirements | US-04 (#4) | Khai |
+| QA-05 | #13 | Prepare test cases for conference registration | US-05 (#5) | Najman |
+| QA-06 | #14 | Verify duplicate registration prevention rules | US-06 (#6) | Najman |
+
+> **TODO (review finding):** on GitHub, issues #9 to #14 have no Issue Type set and no `qa-task` label, even though the label exists. Set Issue Type = QA Task (or add the `qa-task` label) so the QA tasks can be counted in the charts.
 
 **Screenshot:** `screenshots/qa-tasks.png` – **TODO: add screenshot showing the QA task issues and their links to user stories**
 
 ### 3.3 Test Cases (Task B3)
 
-Ten test cases are documented in [`TEST_CASES.md`](TEST_CASES.md) and cover all six user stories. All ten were run as automated API tests on 2026-12-19 using `mvn test` (26 backend tests in total, 0 failures). The tests call the REST API against an in-memory H2 database. They do not cover the Angular user interface or the live Supabase database.
+Ten test cases are documented in [`TEST_CASES.md`](TEST_CASES.md) and cover all six user stories. All ten were run as automated API tests on 2026-12-19 using `mvn test` (26 backend tests in total, 0 failures). The test methods are named after the test cases (`tc01_...` to `tc10_...`) in `AuthApiTest`, `ConferenceApiTest` and `RegistrationApiTest`. The tests call the REST API against an in-memory H2 database. They do not cover the Angular user interface or the live Supabase database, so test-case steps that check the screen (for example, "a confirmation message is displayed" or "the Edit option is not available") are not verified by them.
+
+> **TODO (review finding):** `TEST_CASES.md` has not been updated. It still says the CMS "has not been implemented", and it lists 6 Pass (Simulated) and 4 Not Tested. This contradicts the table below. Update the Actual Result and Test Status of each test case to match the automated run.
 
 | Status | Count |
 |---|---|
@@ -216,7 +222,7 @@ Ten test cases are documented in [`TEST_CASES.md`](TEST_CASES.md) and cover all 
 | Fail | 0 |
 | Not Tested | 0 |
 
-> **Note:** the system is a simplified monolith (Spring Boot with feature packages), not the microservice design proposed in Section 2. This is a deliberate simplification for the assignment.
+> **Note:** the system is a simplified monolith (Spring Boot with feature packages), not the microservice design proposed in Section 1.3. This is a deliberate simplification for the assignment.
 
 ### 3.4 Quality Tracking Configuration (Task B4)
 
@@ -229,23 +235,27 @@ Ten test cases are documented in [`TEST_CASES.md`](TEST_CASES.md) and cover all 
 
 **Screenshot:** **TODO: add screenshot of configured labels and custom fields**
 
+> **TODO (review finding):** the issues on GitHub do not yet match this table. Only BUG-01 to BUG-05 (#16 to #20) have an Issue Type (Bug). The user stories (#1 to #6) and QA tasks (#9 to #14) have none, and no issue uses the Test Case type. Priority is recorded with labels (`High priority`, `Medium priority`), but there is no `Low priority` label, and none of the defects #16 to #20 has a priority label yet. Severity is recorded with the `Critical`, `Major` and `Minor` labels on all five defects.
+
 ---
 
 ## 4. Part C – Defect Management and Quality Control
 
-> **TODO:** this section is completed after the defect issues are created in GitHub. All defects and their resolution are **simulated demonstrations**, not actual code defects or fixes.
+> Five defects are logged. **BUG-01 to BUG-03 are real defects** found by code review and confirmed in the source code. They have not been fixed. **BUG-04 and BUG-05 are simulated defects**, marked `[SIMULATED]` in their titles, and their "fixes" and retests are simulated workflow demonstrations, not actual code changes.
 
 ### 4.1 Defect Reports (Task C1)
 
-At least five defects are logged as GitHub Issues (Issue Type: Bug). Each contains: title, description, steps to reproduce, expected result, actual or simulated result, severity, priority, assignee, status, and a related user story or test case.
+Five defects are logged as GitHub Issues (Issue Type: Bug). Each contains: title, description, steps to reproduce, expected result, actual or simulated result, severity, priority, assignee, status, and a related user story or test case.
 
-| Defect ID | Title | Severity | Priority | Related Story / Test Case | Assignee | Final Status |
-|---|---|---|---|---|---|---|
-| BUG-01 | **TODO** | | | | | |
-| BUG-02 | **TODO** | | | | | |
-| BUG-03 | **TODO** | | | | | |
-| BUG-04 | **TODO** | | | | | |
-| BUG-05 | **TODO** | | | | | |
+| Defect ID | Issue | Title | Real / Simulated | Severity | Priority | Related Story / Test Case | Assignee | Status (20 Dec 2026) |
+|---|---|---|---|---|---|---|---|---|
+| BUG-01 | #16 | Logout does not end the server session | Real | Major | High | US-02 / TC-02 | Najman | Open (To Do) |
+| BUG-02 | #17 | No limit on repeated failed login attempts | Real | Critical | High | US-02 / TC-02 | Najman | Open (To Do) |
+| BUG-03 | #18 | Conference update accepts a start date in the past | Real | Minor | Medium | US-04 / TC-04 | Najman | Open (To Do) |
+| BUG-04 | #19 | [SIMULATED] Registration confirmation message not shown | Simulated | Minor | Low | US-05 / TC-05 | Najman | Closed (Done) |
+| BUG-05 | #20 | [SIMULATED] Organiser cannot reopen registration after closing it | Simulated | Major | High | US-04 / TC-04 | Najman | Open (reopened after failed retest) |
+
+> **TODO:** the Priority column shows the planned priorities. Add the matching priority labels to #16 to #20 on GitHub (and create a `Low priority` label for BUG-04), or set the Priority project field. Update the Status column before submission.
 
 **Screenshot:** `screenshots/defect-tracking.png` – **TODO**
 
@@ -266,7 +276,7 @@ At least five defects are logged as GitHub Issues (Issue Type: Bug). Each contai
 
 ## 5. Part D – Quality Monitoring, Metrics and Reporting
 
-> **TODO:** this section is completed after the issues exist. Metric values must be calculated from the real counts in the GitHub project, and must be identified as based on simulated defects.
+> **TODO:** this section is completed after the issues exist. Metric values must be calculated from the real counts in the GitHub project. They mix real and simulated defects: BUG-01 to BUG-03 are real, while BUG-04 and BUG-05 and all closures and reopenings so far are simulated. State this next to each metric.
 
 ### 5.1 Quality Monitoring Charts (Task D1)
 
