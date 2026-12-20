@@ -14,12 +14,16 @@ The selected modules are:
 2. Conference Management
 3. Conference Registration
 
-### Important: Simulated Results
+### Important: How These Results Were Obtained
 
-The CMS is a proposed system and has not been implemented. **No test in this document has been executed against a working CMS.**
+The CMS backend was built for this assignment (User Management, Conference Management and Conference Registration). On 2026-12-19 the automated backend suite was run with `mvn test`: **26 tests, 0 failures, 0 errors**. After the BUG-03 fix a second run on 2026-12-20 gave **28 tests, 0 failures, 0 errors** (one context-load test plus 27 API tests, including two regression tests for BUG-03). The first run consisted of one context-load test plus 25 API tests, and the API tests are named `tc01_...` to `tc10_...` after the test cases below.
 
-- Results marked **Pass (Simulated)** show the expected behaviour of the system. They are simulated scenarios and are not actual test execution.
-- Test cases marked **Not Tested** have not been run or simulated yet. Their Actual Result will be completed when they are executed or simulated, and their status will be changed to Pass or Fail.
+Scope and limits of these results:
+
+- The tests call the REST API (MockMvc) against an in-memory H2 database. They do **not** exercise the Angular user interface or the live Supabase database.
+- Where a test case lists UI steps (for example "click Register"), the automated test checks the equivalent API request and response.
+- UI behaviour has not been tested by an automated test. Any manual UI checks should be recorded separately.
+- The defect reports in Part C are a separate exercise. See the README for how they are labelled.
 
 ## 2. Testing Approach
 
@@ -63,8 +67,9 @@ The test cases cover positive and negative testing scenarios to evaluate the sys
 
 | Field | Description |
 |---|---|
-| Actual Result | Simulated: The system accepts the valid information and displays a successful registration confirmation. |
-| Test Status | Pass (Simulated) |
+| Actual Result | Automated: a valid registration returns 201 and the new user's details. The response contains no password or hash. |
+| Test Status | Pass (Automated API test, 2026-12-19) |
+| Test Method | `AuthApiTest`, method `tc01_...` (backend, `mvn test`) |
 
 ### TC-02: User Login and Authentication
 
@@ -96,8 +101,9 @@ The test cases cover positive and negative testing scenarios to evaluate the sys
 
 | Field | Description |
 |---|---|
-| Actual Result | Simulated: Valid credentials allow access to the CMS, while incorrect credentials are rejected with an appropriate error message. |
-| Test Status | Pass (Simulated) |
+| Actual Result | Automated: valid credentials return a token and the profile endpoint works. A wrong password and an unknown email return the same generic 401 message. A missing or invalid token returns 401. |
+| Test Status | Pass (Automated API test, 2026-12-19) |
+| Test Method | `AuthApiTest`, method `tc02_...` (backend, `mvn test`) |
 
 ### TC-03: Create Conference
 
@@ -130,8 +136,9 @@ The test cases cover positive and negative testing scenarios to evaluate the sys
 
 | Field | Description |
 |---|---|
-| Actual Result | Simulated: The system accepts the valid conference information and displays the newly created conference in the listing. |
-| Test Status | Pass (Simulated) |
+| Actual Result | Automated: an organiser creates a conference and the code is stored in upper case. Missing fields and a past start date are rejected with 400. |
+| Test Status | Pass (Automated API test, 2026-12-19) |
+| Test Method | `ConferenceApiTest`, method `tc03_...` (backend, `mvn test`) |
 
 ### TC-04: Update Conference Information
 
@@ -163,8 +170,9 @@ The test cases cover positive and negative testing scenarios to evaluate the sys
 
 | Field | Description |
 |---|---|
-| Actual Result | Simulated: The system saves the updated conference information and displays the latest details when the record is reopened. |
-| Test Status | Pass (Simulated) |
+| Actual Result | Automated: an organiser's update is saved and returned on the next read. A missing venue is rejected with 400. |
+| Test Status | Pass (Automated API test, 2026-12-19) |
+| Test Method | `ConferenceApiTest`, method `tc04_...` (backend, `mvn test`) |
 
 ### TC-05: Participant Conference Registration
 
@@ -195,8 +203,9 @@ The test cases cover positive and negative testing scenarios to evaluate the sys
 
 | Field | Description |
 |---|---|
-| Actual Result | Simulated: The system accepts the participant's registration and displays a successful registration confirmation. |
-| Test Status | Pass (Simulated) |
+| Actual Result | Automated: a logged-in participant registers and receives 201. A request without login returns 401. |
+| Test Status | Pass (Automated API test, 2026-12-19) |
+| Test Method | `RegistrationApiTest`, method `tc05_...` (backend, `mvn test`) |
 
 ### TC-06: Prevent Duplicate Conference Registration
 
@@ -227,8 +236,9 @@ The test cases cover positive and negative testing scenarios to evaluate the sys
 
 | Field | Description |
 |---|---|
-| Actual Result | Simulated: The system detects the existing registration and prevents a second active registration record from being created. |
-| Test Status | Pass (Simulated) |
+| Actual Result | Automated: a second registration for the same conference returns 409 and only one record exists. Two different users can still register. |
+| Test Status | Pass (Automated API test, 2026-12-19) |
+| Test Method | `RegistrationApiTest`, method `tc06_...` (backend, `mvn test`) |
 
 ### TC-07: Reject Invalid and Duplicate Registration Data (Negative)
 
@@ -258,8 +268,9 @@ The test cases cover positive and negative testing scenarios to evaluate the sys
 
 | Field | Description |
 |---|---|
-| Actual Result | Not yet executed. |
-| Test Status | Not Tested |
+| Actual Result | Automated: missing or invalid fields return 400 with field errors. A duplicate email (compared case-insensitively) returns 409. No extra account is created. |
+| Test Status | Pass (Automated API test, 2026-12-19) |
+| Test Method | `AuthApiTest`, method `tc07_...` (backend, `mvn test`) |
 
 ### TC-08: Reject Duplicate Conference Code (Negative)
 
@@ -289,8 +300,9 @@ The test cases cover positive and negative testing scenarios to evaluate the sys
 
 | Field | Description |
 |---|---|
-| Actual Result | Not yet executed. |
-| Test Status | Not Tested |
+| Actual Result | Automated: a duplicate conference code (compared case-insensitively) returns 409 DUPLICATE_CONFERENCE_CODE. No second conference is created. |
+| Test Status | Pass (Automated API test, 2026-12-19) |
+| Test Method | `ConferenceApiTest`, method `tc08_...` (backend, `mvn test`) |
 
 ### TC-09: Unauthorised User Cannot Update Conference (Security)
 
@@ -319,8 +331,9 @@ The test cases cover positive and negative testing scenarios to evaluate the sys
 
 | Field | Description |
 |---|---|
-| Actual Result | Not yet executed. |
-| Test Status | Not Tested |
+| Actual Result | Automated: a participant's create and update requests return 403 and the data is unchanged. A request without a token returns 401. |
+| Test Status | Pass (Automated API test, 2026-12-19) |
+| Test Method | `ConferenceApiTest`, method `tc09_...` (backend, `mvn test`) |
 
 ### TC-10: Reject Registration for Closed or Non-Existent Conference (Negative)
 
@@ -347,25 +360,26 @@ The test cases cover positive and negative testing scenarios to evaluate the sys
 
 | Field | Description |
 |---|---|
-| Actual Result | Not yet executed. |
-| Test Status | Not Tested |
+| Actual Result | Automated: registering for a closed conference returns 409 REGISTRATION_CLOSED and nothing is saved. A non-existent conference returns 404. |
+| Test Status | Pass (Automated API test, 2026-12-19) |
+| Test Method | `RegistrationApiTest`, method `tc10_...` (backend, `mvn test`) |
 
 ## 4. Test Case Summary
 
 | Test Case ID | User Story | Module | Testing Focus | Type | Status |
 |---|---|---|---|---|---|
-| TC-01 | US-01 | User Management | Account registration | Positive | Pass (Simulated) |
-| TC-02 | US-02 | User Management | Authentication and security | Positive and negative | Pass (Simulated) |
-| TC-03 | US-03 | Conference Management | Conference creation | Positive | Pass (Simulated) |
-| TC-04 | US-04 | Conference Management | Conference information updates | Positive | Pass (Simulated) |
-| TC-05 | US-05 | Conference Registration | Participant registration | Positive | Pass (Simulated) |
-| TC-06 | US-06 | Conference Registration | Duplicate prevention | Negative | Pass (Simulated) |
-| TC-07 | US-01 | User Management | Validation and duplicate email | Negative | Not Tested |
-| TC-08 | US-03 | Conference Management | Duplicate conference code | Negative | Not Tested |
-| TC-09 | US-04 | Conference Management | Access control on update | Security | Not Tested |
-| TC-10 | US-05 | Conference Registration | Closed or non-existent conference | Negative | Not Tested |
+| TC-01 | US-01 | User Management | Account registration | Positive | Pass (Automated) |
+| TC-02 | US-02 | User Management | Authentication and security | Positive and negative | Pass (Automated) |
+| TC-03 | US-03 | Conference Management | Conference creation | Positive | Pass (Automated) |
+| TC-04 | US-04 | Conference Management | Conference information updates | Positive | Pass (Automated) |
+| TC-05 | US-05 | Conference Registration | Participant registration | Positive | Pass (Automated) |
+| TC-06 | US-06 | Conference Registration | Duplicate prevention | Negative | Pass (Automated) |
+| TC-07 | US-01 | User Management | Validation and duplicate email | Negative | Pass (Automated) |
+| TC-08 | US-03 | Conference Management | Duplicate conference code | Negative | Pass (Automated) |
+| TC-09 | US-04 | Conference Management | Access control on update | Security | Pass (Automated) |
+| TC-10 | US-05 | Conference Registration | Closed or non-existent conference | Negative | Pass (Automated) |
 
-Status counts: 6 Pass (Simulated), 0 Fail, 4 Not Tested.
+Status counts: 10 Pass (Automated), 0 Fail, 0 Not Tested.
 
 ## 5. Test Coverage
 
@@ -392,4 +406,4 @@ Coverage gaps: US-02 has a single combined test case. Further cases for wrong-ro
 
 The ten test cases provide a structured approach to evaluating the functional and quality requirements of the Conference Management System. Each test case is linked to a user story so that testing is based on defined requirements.
 
-Six test cases have simulated results that show expected behaviour. Four test cases have not been tested. When the CMS or a prototype exists, all test cases should be executed, and any Fail results should be logged as defects in GitHub Issues and linked back to the relevant test case.
+All ten test cases were executed as automated API tests on 2026-12-19 and all passed (28 of 28 backend tests on the latest run). The results cover the API and business rules only, not the Angular UI or the live Supabase database. Any Fail result found later should be logged as a defect in GitHub Issues and linked back to the relevant test case.

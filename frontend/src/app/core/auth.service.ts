@@ -73,9 +73,20 @@ export class AuthService {
     );
   }
 
+  /** Ends the session on the server first (BUG-01), then forgets the token in the browser. */
   logout(): void {
-    this.clearSession();
-    this.router.navigate(['/login']);
+    const finish = () => {
+      this.clearSession();
+      this.router.navigate(['/login']);
+    };
+    if (!this.tokenSignal()) {
+      finish();
+      return;
+    }
+    this.http
+      .post<void>(`${API_URL}/auth/logout`, {})
+      .pipe(catchError(() => of(null)))
+      .subscribe(finish);
   }
 
   clearSession(): void {

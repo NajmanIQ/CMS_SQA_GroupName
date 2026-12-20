@@ -28,7 +28,7 @@ The services communicate through defined APIs, which allows each service to be m
 
 ### 1.3 Simulated vs Actual Evidence
 
-The three selected modules were implemented (backend, database and frontend). Test cases TC-01 to TC-10 were executed as **automated API tests** on 2026-12-19 (26 backend tests, all passed). These tests cover the API and business rules, not the Angular user interface or the live database. The user interface was also checked by a manual test (11 steps) by the Software Tester.
+The three selected modules were implemented (backend, database and frontend). Test cases TC-01 to TC-10 were executed as **automated API tests** (first run 2026-12-19: 26 backend tests passed; latest run 2026-12-20: 28 backend tests passed, including two regression tests for BUG-03). These tests cover the API and business rules, not the Angular user interface or the live database. The user interface was also checked by a manual test (11 steps) by the Software Tester.
 
 Defects BUG-01 to BUG-03 and BUG-06 are **real** findings (from code review and from the defect workflow exercise). Defects marked **[SIMULATED]** (BUG-04 and BUG-05) are demonstration scenarios used to show the defect workflow. They are not actual code defects, and their fixes are not actual code fixes.
 

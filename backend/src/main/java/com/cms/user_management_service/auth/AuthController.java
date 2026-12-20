@@ -3,10 +3,12 @@ package com.cms.user_management_service.auth;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.cms.user_management_service.user.BearerToken;
 import com.cms.user_management_service.user.User;
 import com.cms.user_management_service.user.UserService;
 
@@ -33,5 +35,12 @@ public class AuthController {
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         String token = userService.login(request.email(), request.password());
         return new LoginResponse(token, userService.sessionTtlSeconds());
+    }
+
+    /** Ends the session on the server. Always answers 204, even if the token was already invalid. */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        userService.logout(BearerToken.fromHeader(authorization));
+        return ResponseEntity.noContent().build();
     }
 }
