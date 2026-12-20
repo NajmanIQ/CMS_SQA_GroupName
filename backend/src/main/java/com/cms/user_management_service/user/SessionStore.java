@@ -51,6 +51,13 @@ public class SessionStore {
         return Optional.of(session.email());
     }
 
+    /** Ends a session on the server (BUG-01). Removing an unknown or already-removed token does nothing. */
+    public void remove(String token) {
+        if (token != null) {
+            sessions.remove(token);
+        }
+    }
+
     public long ttlSeconds() {
         return TTL.toSeconds();
     }

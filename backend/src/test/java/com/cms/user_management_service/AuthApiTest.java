@@ -126,4 +126,70 @@ class AuthApiTest {
         mvc.perform(get("/api/users/me").header("Authorization", "Bearer not-a-real-token"))
                 .andExpect(status().isUnauthorized());
     }
+
+    // BUG-01: logging out must end the session on the server.
+    @Test
+    void tc02_logoutEndsTheSessionOnTheServer() throws Exception {
+        String token = ApiTestSupport.participantToken(mvc);
+
+        mvc.perform(get("/api/users/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/users/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void tc02_logoutWithoutAValidTokenStillReturns204() throws Exception {
+        mvc.perform(post("/api/auth/logout")).andExpect(status().isNoContent());
+        mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer not-a-real-token"))
+                .andExpect(status().isNoContent());
+    }
+
+    // BUG-02: repeated wrong passwords must lock the email for a while.
+    @Test
+    void tc02_fiveWrongPasswordsLockTheAccountEvenForTheCorrectPassword() throws Exception {
+        String email = ApiTestSupport.uniqueEmail();
+        ApiTestSupport.register(mvc, email);
+
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                            .content(loginJson(email, "WrongPass" + i)))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(loginJson(email, PASSWORD)))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error").value("TOO_MANY_ATTEMPTS"));
+    }
+
+    @Test
+    void tc02_aLockedAccountDoesNotAffectOtherUsers() throws Exception {
+        String lockedEmail = ApiTestSupport.uniqueEmail();
+        ApiTestSupport.register(mvc, lockedEmail);
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                    .content(loginJson(lockedEmail, "WrongPass" + i)));
+        }
+
+        String otherEmail = ApiTestSupport.uniqueEmail();
+        ApiTestSupport.register(mvc, otherEmail);
+        ApiTestSupport.login(mvc, otherEmail);   // fails the test if this returns anything but 200
+    }
+
+    @Test
+    void tc02_fourWrongPasswordsThenTheCorrectOneStillWorks() throws Exception {
+        String email = ApiTestSupport.uniqueEmail();
+        ApiTestSupport.register(mvc, email);
+        for (int i = 0; i < 4; i++) {
+            mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                            .content(loginJson(email, "WrongPass" + i)))
+                    .andExpect(status().isUnauthorized());
+        }
+        ApiTestSupport.login(mvc, email);
+    }
 }

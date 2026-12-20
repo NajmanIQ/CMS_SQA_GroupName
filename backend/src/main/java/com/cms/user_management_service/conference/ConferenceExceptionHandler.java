@@ -21,6 +21,15 @@ public class ConferenceExceptionHandler {
         return error(HttpStatus.NOT_FOUND, "CONFERENCE_NOT_FOUND", ex.getMessage());
     }
 
+    @ExceptionHandler(PastStartDateException.class)
+    public ResponseEntity<Map<String, Object>> handlePastStartDate(PastStartDateException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", "VALIDATION_ERROR");
+        body.put("message", "Validation failed");
+        body.put("fieldErrors", Map.of("startDate", ex.getMessage()));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
     private ResponseEntity<Map<String, Object>> error(HttpStatus status, String code, String message) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("error", code);

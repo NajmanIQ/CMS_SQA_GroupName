@@ -1,6 +1,7 @@
 package com.cms.user_management_service.conference;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -61,6 +62,14 @@ public class ConferenceService {
 
     public ConferenceResponse update(UUID id, UpdateConferenceRequest request) {
         ConferenceEntity entity = find(id);
+
+        // BUG-03: an update may not move the date into the past. Keeping the existing date is allowed,
+        // so an organiser can still edit other details of a conference that has already started.
+        LocalDate newDate = request.startDate();
+        if (newDate.isBefore(LocalDate.now()) && !newDate.equals(entity.getStartDate())) {
+            throw new PastStartDateException();
+        }
+
         entity.update(
                 request.title().trim(),
                 blankToNull(request.description()),

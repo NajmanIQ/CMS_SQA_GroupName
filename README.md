@@ -6,30 +6,29 @@
 | Course | Software Quality Management |
 | Assignment | Group Assignment (20%) |
 | Due Date | 23 December 2026 |
-| Architecture | Microservice Architecture |
+| Architecture | Monolith (Spring Boot feature packages). A microservice design was proposed but not implemented (see Section 1.3) |
 | Technology Stack | Angular, TypeScript, Spring Boot, Supabase (PostgreSQL) |
-| GitHub Repository | `CMS-SQA-GroupName` – **TODO: add URL** |
-| GitHub Project | `CMS_SQA_GroupName` – **TODO: add URL** |
+| GitHub Repository | https://github.com/NajmanIQ/CMS_SQA_GroupName |
+| GitHub Project | https://github.com/users/NajmanIQ/projects/1 |
 
-> **Status note:** items marked **TODO** still need to be completed from the GitHub repository and project. Where this report contains simulated results, they are labelled as simulated and are not presented as actual test execution or actual code fixes.
-
+> **Evidence note:** the three selected modules were implemented. Test results come from automated API tests and a manual test of the user interface. Defects BUG-04 and BUG-05 are **simulated** demonstration scenarios and are labelled `[SIMULATED]`. All other defects (BUG-01, BUG-02, BUG-03, BUG-06) are real findings. Simulated items are never presented as real code defects or real fixes.
 
 ## Group Contribution
 
 | Member | Responsibilities | Contributions |
 |---|---|---|
-| Najman | Project Manager, Developer | **TODO: describe actual contributions** |
-| Khai | Software Tester, Quality Reviewer | I created the six user stories US-01 to US-06 (#1 to #6) and logged the five defects BUG-01 to BUG-05 (#16 to #20). Three of them (BUG-01 to BUG-03) are real defects found by code review and are still open; two (BUG-04, BUG-05) are clearly labelled simulated defects used to demonstrate the workflow. As tester, I retested BUG-04 (#19), recorded the simulated fix as verified and closed it. I recorded a failed retest on BUG-05 (#20) and reopened it. I reviewed Sections 3 to 6 of this report against the code, the automated test results and the GitHub issues, and corrected statements that did not match, such as the claim that all defects were simulated. **TODO (Khai): add the manual UI test (Task B) and QA-01, QA-02 and QA-04 (#9, #10, #12) only if completed.** |
+| Najman | Project Manager, Developer | Set up the GitHub repository, project board, workflow, labels and custom fields. Wrote the SQA Plan and test cases. Implemented the User Management, Conference Management and Conference Registration modules (Spring Boot backend, Supabase database, Angular frontend) and the 28 automated tests. Fixed BUG-03 (date validation on conference update) and BUG-06 (project workflow settings). Moved defects through In Progress and Code Review, produced the Insights charts and metrics, and prepared this report. |
+| Khai | Software Tester, Quality Reviewer | Logged the defect reports BUG-01 to BUG-06 (issues #16 to #21). Carried out the 11-step manual test of the user interface and recorded the results with screenshots. Retested fixes and moved the defects through Testing to Done, including the failed retest of BUG-05 that was returned to In Progress with the `reopened` label. Owner of QA tasks QA-01, QA-02 and QA-04. Reviewed the report. |
 
 ---
 
 ## 1. Introduction to the Conference Management System
 
-The Conference Management System (CMS) is a proposed web-based system designed to support university academic conferences. It provides functions for managing user accounts, conference information, and conference participant registration.
+The Conference Management System (CMS) is a web-based system designed to support university academic conferences. It provides functions for managing user accounts, conference information, and conference participant registration.
 
 This project demonstrates the implementation of Software Quality Management (SQM) using GitHub Projects. The platform is used to plan, organise, assign, track, and monitor software development and quality assurance activities.
 
-The main focus of this assignment is software quality planning, quality assurance, quality control, defect management, and quality monitoring. A fully functional CMS is not required because the assignment focuses on demonstrating software quality management practices.
+The main focus of this assignment is software quality planning, quality assurance, quality control, defect management, and quality monitoring. The assignment does not require a working CMS. The group nevertheless implemented three modules so that the quality activities could be applied to real software.
 
 ### 1.1 Project Objectives
 
@@ -38,35 +37,30 @@ The main focus of this assignment is software quality planning, quality assuranc
 - Establish a structured workflow for managing project tasks.
 - Define clear team responsibilities.
 - Monitor the progress of requirements and quality activities.
-- Prepare a foundation for test cases, defect reports, and quality metrics.
+- Produce test cases, defect reports, and quality metrics based on a working system.
 
 ### 1.2 Selected CMS Modules
 
 | Module | Description | Quality Focus |
 |---|---|---|
-| User Management | Manages user registration, authentication, profiles, and role-based access control | Security, input validation, reliable authentication |
+| User Management | Manages user registration, authentication and role-based access control | Security, input validation, reliable authentication |
 | Conference Management | Allows authorised organisers to create and update conference information | Data validation, data integrity, access control |
-| Conference Registration | Manages participant registration for available conferences | Registration accuracy, duplicate-registration prevention, integration with other services |
+| Conference Registration | Manages participant registration for available conferences | Registration accuracy, duplicate-registration prevention |
 
 ### 1.3 System Architecture
 
-The CMS uses a microservice architecture in which each service is responsible for a specific business function.
-
-- **Frontend: Angular** – Provides the web interface for the users.
-- **Frontend Language: TypeScript** – Used for Angular components, services, models, and client-side logic.
-- **Backend: Spring Boot** – Provides REST APIs and implements backend business logic.
-- **Database: Supabase (PostgreSQL)** – Provides the PostgreSQL database used to store CMS data.
-
-Proposed architecture components:
-
-| Component | Responsibility |
+| Layer | Technology |
 |---|---|
-| User Management Service | User accounts, authentication, and roles |
-| Conference Management Service | Conference creation and information updates |
-| Conference Registration Service | Participant registration and registration validation |
-| API Gateway | Entry point that routes requests to the appropriate service |
+| Frontend | Angular 22 and TypeScript (standalone components, signals) |
+| Backend | Spring Boot 4 (Java 21), REST API |
+| Database | Supabase (PostgreSQL) |
+| Tests | JUnit and MockMvc (backend, in-memory H2 database), Vitest (frontend) |
 
-The frontend communicates with the backend services through REST APIs. The backend services access the Supabase-hosted PostgreSQL database. This design separates business responsibilities and supports independent maintenance and testing of individual services. The architecture and technology stack are proposed for this assignment and do not imply that the services have been implemented or deployed.
+The three modules are implemented as one Spring Boot application with separate feature packages (`user`, `auth`, `conference`, `registration`). The frontend calls the REST API, and the backend stores data in Supabase PostgreSQL.
+
+**Simplification:** the original design proposed separate microservices with an API Gateway. This was **not implemented**. A single application was chosen so that the three modules could be built, tested and delivered within the assignment period. The microservice design is a possible future step.
+
+**Security measures implemented:** passwords are stored as BCrypt hashes; the login error message is the same for a wrong password and an unknown email; session tokens expire after 30 minutes; organiser-only actions return 403 for participants and 401 without login; self-registration always creates a participant account; the database password is supplied only through an environment variable and is never committed.
 
 ---
 
@@ -74,12 +68,13 @@ The frontend communicates with the backend services through REST APIs. The backe
 
 ### 2.1 Repository and Project Setup (Task A1)
 
-- Repository: `CMS-SQA-GroupName` – **TODO: add URL**
-- Project: `CMS_SQA_GroupName` – **TODO: add URL**
-- The repository is linked to the project.
-- Both members are added as collaborators. **TODO: confirm and add screenshot**
+- Repository: https://github.com/NajmanIQ/CMS_SQA_GroupName
+- Project: https://github.com/users/NajmanIQ/projects/1
+- The repository is linked to the project, and both members are collaborators on the repository.
 
-**Screenshot:** `screenshots/project-board.png` – **TODO: add screenshot and one-sentence explanation**
+![Project board](screenshots/project-board.png)
+
+*The project board with the five workflow columns, showing the work items of the CMS project.*
 
 ### 2.2 Team Responsibilities
 
@@ -88,11 +83,11 @@ These are team responsibilities, not separate GitHub permission roles. Each memb
 | Responsibility | Member | Duties |
 |---|---|---|
 | Project Manager | Najman | Maintains the SQA Plan and board, plans the schedule, triages defects, prepares the final quality report |
-| Developer | Najman | Implements user stories and automated tests, opens pull requests, fixes assigned defects |
-| Software Tester | Khai | Designs and executes test cases, logs defects, retests fixes, runs regression tests |
-| Quality Reviewer | Khai | Maintains documentation, collects and analyses quality metrics, prepares weekly status reports |
+| Developer | Najman | Implements user stories and automated tests, fixes assigned defects |
+| Software Tester | Khai | Designs and executes test cases, logs defects, retests fixes, runs manual tests |
+| Quality Reviewer | Khai | Reviews documentation, checks quality metrics, reviews the report |
 
-Pull requests are reviewed by Najman so that no one approves their own work.
+The Developer does not retest or close his own fixes. The Tester retests every fix and moves it to Done.
 
 ### 2.3 Workflow Configuration (Task A2)
 
@@ -104,28 +99,28 @@ The project board uses a custom **Status** field:
 |---|---|---|
 | To Do | Work is accepted, scoped, assigned, and has reviewed acceptance criteria | Prevents unclear or unowned work from starting |
 | In Progress | Work is under way | Shows who is working on what and highlights bottlenecks |
-| Code Review | A peer reviews the change against the review checklist in `SQA_PLAN.md` | Finds defects early, before testing |
+| Code Review | The change is reviewed against the checklist in `SQA_PLAN.md` | Finds defects early, before testing |
 | Testing | The tester verifies the work against test cases and acceptance criteria | Confirms requirements are met; failed items return to In Progress |
-| Done | Work is verified and complete | Only verified work is counted as complete |
+| Done | Work is verified and complete; the issue is closed | Only verified work is counted as complete |
 
-**Screenshot:** `screenshots/project-board.png` – **TODO: add screenshot of configured workflow**
+The built-in project workflows were configured so that closing an issue sets its status to **Done**, and reopening an issue sets it to **In Progress**. During the defect exercise the team found that these workflows had been set to Code Review by mistake. This was logged and fixed as BUG-06 (Section 4).
 
-### 2.4 Initial Product Backlog (Task A3)
+### 2.4 Product Backlog (Task A3)
 
 | ID | Module | User Story | Priority | Assignee | Status |
 |---|---|---|---|---|---|
-| US-01 | User Management | As a new user, I want to register an account so that I can access the CMS. | High | Najman | To Do |
-| US-02 | User Management | As a registered user, I want to log in securely so that I can access functions permitted by my role. | High | Najman | To Do |
-| US-03 | Conference Management | As a conference organiser, I want to create a conference so that participants can discover and register for it. | High | Najman | To Do |
-| US-04 | Conference Management | As a conference organiser, I want to update conference information so that participants see accurate details. | Medium | Najman | To Do |
-| US-05 | Conference Registration | As an authenticated participant, I want to register for an available conference so that I can attend the event. | High | Najman | To Do |
-| US-06 | Conference Registration | As a participant, I want the system to prevent duplicate registrations so that my attendance record remains accurate. | Medium | Najman | To Do |
+| US-01 | User Management | As a new user, I want to register an account so that I can access the CMS. | High | Najman | Done |
+| US-02 | User Management | As a registered user, I want to log in securely so that I can access functions permitted by my role. | High | Najman | Done |
+| US-03 | Conference Management | As a conference organiser, I want to create a conference so that participants can discover and register for it. | High | Najman | Done |
+| US-04 | Conference Management | As a conference organiser, I want to update conference information so that participants see accurate details. | Medium | Najman | Done |
+| US-05 | Conference Registration | As an authenticated participant, I want to register for an available conference so that I can attend the event. | High | Najman | Done |
+| US-06 | Conference Registration | As a participant, I want the system to prevent duplicate registrations so that my attendance record remains accurate. | Medium | Najman | Done |
 
-The acceptance criteria for each story are in Section 3.2 of `SQA_PLAN.md` and in each GitHub issue.
+The acceptance criteria for each story are in `SQA_PLAN.md` and in each GitHub issue. The status column shows the board on 20 December 2026.
 
-> The Status column shows the initial state. **TODO: update to match the board at submission time.**
+![Backlog](screenshots/backlog.png)
 
-**Screenshot:** `screenshots/backlog.png` – **TODO: add screenshot and one-sentence explanation**
+*The project table showing the user stories with their status, test status and story points.*
 
 ---
 
@@ -133,7 +128,7 @@ The acceptance criteria for each story are in Section 3.2 of `SQA_PLAN.md` and i
 
 ### 3.1 Software Quality Objectives (Task B1)
 
-Three quality objectives are defined for the three selected modules: User Management, Conference Management, and Conference Registration.
+Three quality objectives are defined for the three selected modules.
 
 #### Security
 
@@ -147,7 +142,7 @@ Three quality objectives are defined for the three selected modules: User Manage
 - **Conference Management:** Only authorised organisers can create or update conferences.
 - **Conference Registration:** Only authenticated participants can register for conferences.
 
-**Verification and measurement:** Role-based access control testing, negative tests for unauthorised actions (TC-02, TC-09), and the access-control test pass rate.
+**Verification and measurement:** Role-based access control tests and negative tests for unauthorised actions (TC-02, TC-09), and the access-control test pass rate.
 
 **Target:** 100% of access-control test cases pass, with no unauthorised access.
 
@@ -163,7 +158,7 @@ Three quality objectives are defined for the three selected modules: User Manage
 - **Conference Management:** Conference details are saved and updated correctly, and duplicate conference codes are rejected.
 - **Conference Registration:** Each registration is linked to the correct participant and conference, and duplicate registrations are prevented.
 
-**Verification and measurement:** Repeated create/update/register tests, checking that saved data is correct after reopening, invalid input tests, the valid transaction success rate, and the number of data-loss incidents.
+**Verification and measurement:** Create, update and register tests, checking that saved data is correct after reading it back, invalid input tests, and the valid transaction success rate.
 
 **Target:** At least 99% of valid transactions succeed, with zero data-loss incidents.
 
@@ -179,7 +174,7 @@ Three quality objectives are defined for the three selected modules: User Manage
 - **Conference Management:** Clear forms with understandable validation errors.
 - **Conference Registration:** Clear confirmation, and a clear explanation when a registration is rejected or duplicated.
 
-**Verification and measurement:** Usability testing with representative users, task completion rate, and user ratings.
+**Verification and measurement:** Manual testing of the user interface, task completion and user ratings.
 
 **Target:** At least 90% of users complete the main tasks unassisted, and the average rating is at least 4 out of 5.
 
@@ -193,47 +188,47 @@ Three quality objectives are defined for the three selected modules: User Manage
 
 The full plan is in [`SQA_PLAN.md`](SQA_PLAN.md). It covers the project overview, quality objectives, selected modules, QA activities, team responsibilities, testing strategy, defect management procedures, and quality monitoring and reporting procedures.
 
-> **TODO (review finding):** `SQA_PLAN.md` in the repository currently contains a copy of the test cases (it starts with "PART B – TASK B3: DEVELOP TEST CASES"), not the SQA plan. The real plan must be committed before submission. Section 2.4 and the QA issues #9 to #14 also refer to "Section 3.2 of `SQA_PLAN.md`", which does not exist yet.
+**QA tasks** (GitHub Issues with the label `qa-task`, each linked to a user story):
 
-**QA tasks** (GitHub Issues #9 to #14, each linked to a user story in its description):
-
-| QA Task | Issue | Title | Linked User Story | Owner |
+| QA Task | Title | Linked User Story | Owner | Status |
 |---|---|---|---|---|
-| QA-01 | #9 | Review user registration requirements and validation rules | US-01 (#1) | Khai |
-| QA-02 | #10 | Review authentication and access-control requirements | US-02 (#2) | Khai |
-| QA-03 | #11 | Verify input validation and duplicate conference code rule | US-03 (#3) | Najman |
-| QA-04 | #12 | Review conference update authorisation requirements | US-04 (#4) | Khai |
-| QA-05 | #13 | Prepare test cases for conference registration | US-05 (#5) | Najman |
-| QA-06 | #14 | Verify duplicate registration prevention rules | US-06 (#6) | Najman |
+| QA-01 (#9) | Review user registration requirements and validation rules | US-01 (#1) | Khai | Done |
+| QA-02 (#10) | Review authentication and access-control requirements | US-02 (#2) | Khai | Done |
+| QA-03 (#11) | Verify input validation and duplicate conference code rule | US-03 (#3) | Najman | Done |
+| QA-04 (#12) | Review conference update authorisation requirements | US-04 (#4) | Khai | Done |
+| QA-05 (#13) | Prepare test cases for conference registration | US-05 (#5) | Najman | Done |
+| QA-06 (#14) | Verify duplicate registration prevention rules | US-06 (#6) | Najman | Done |
 
-> **TODO (review finding):** on GitHub, issues #9 to #14 have no Issue Type set and no `qa-task` label, even though the label exists. Set Issue Type = QA Task (or add the `qa-task` label) so the QA tasks can be counted in the charts.
+![QA tasks](screenshots/qa-tasks.png)
 
-**Screenshot:** `screenshots/qa-tasks.png` – **TODO: add screenshot showing the QA task issues and their links to user stories**
+*The six QA task issues, each linked to the user story it supports.*
 
 ### 3.3 Test Cases (Task B3)
 
-Ten test cases are documented in [`TEST_CASES.md`](TEST_CASES.md) and cover all six user stories. All ten were run as automated API tests on 2026-12-19 using `mvn test` (26 backend tests in total, 0 failures). The test methods are named after the test cases (`tc01_...` to `tc10_...`) in `AuthApiTest`, `ConferenceApiTest` and `RegistrationApiTest`. The tests call the REST API against an in-memory H2 database. They do not cover the Angular user interface or the live Supabase database, so test-case steps that check the screen (for example, "a confirmation message is displayed" or "the Edit option is not available") are not verified by them.
+Ten test cases are documented in [`TEST_CASES.md`](TEST_CASES.md) and cover all six user stories.
 
-> **TODO (review finding):** `TEST_CASES.md` has not been updated. It still says the CMS "has not been implemented", and it lists 6 Pass (Simulated) and 4 Not Tested. This contradicts the table below. Update the Actual Result and Test Status of each test case to match the automated run.
-
-| Status | Count |
+| Evidence | Result |
 |---|---|
-| Pass (Automated) | 10 |
-| Fail | 0 |
-| Not Tested | 0 |
+| Automated API tests (`mvn test`, 2026-12-20) | 28 tests run, 0 failures, 0 errors (includes tests named `tc01_` to `tc10_`, and 2 regression tests added for BUG-03) |
+| Test cases TC-01 to TC-10 | 10 Pass (automated), 0 Fail, 0 Not Tested |
+| Manual UI test by the Software Tester (11 steps) | 11 Pass |
 
-> **Note:** the system is a simplified monolith (Spring Boot with feature packages), not the microservice design proposed in Section 1.3. This is a deliberate simplification for the assignment.
+The automated tests call the REST API against an in-memory H2 database. They do **not** cover the Angular user interface or the live Supabase database. The user interface was covered by the manual test only.
 
 ### 3.4 Quality Tracking Configuration (Task B4)
 
 | Field | Values | How It Supports Quality Management |
 |---|---|---|
-| Issue Type | User Story, QA Task, Test Case, Bug | Separates requirements, QA activities, tests, and defects so each can be counted and charted |
-| Severity | Critical, Major, Minor | Measures the impact of a defect and supports prioritisation |
-| Priority | High, Medium, Low | Controls the order of work |
-| Test Status | Pass, Fail, Not Tested | Shows test progress and pass rate |
+| Labels `qa-task`, `bug`, `defect` | Mark QA tasks and defects (user stories are the items without these labels) | Separate requirements, QA activities and defects so each can be counted and charted |
+| Severity (project field) | Critical, Major, Minor | Measures the impact of a defect and supports prioritisation |
+| Priority (labels) | High priority, Medium priority, Low priority | Controls the order of work |
+| Test Status (project field) | Pass, Fail, Not Tested | Shows test progress and pass rate |
+| Story Points (project field) | Number | Estimates the size of each item |
+| `reopened` label | Marks a defect returned from Testing | Used for the Defect Reopen Rate |
 
-**Screenshot:** **TODO: add screenshot of configured labels and custom fields**
+![Labels](screenshots/labels-fields.png)
+
+*The configured labels, with the project fields shown in the table above.*
 
 > **TODO (review finding):** the issues on GitHub do not yet match this table. Only BUG-01 to BUG-05 (#16 to #20) have an Issue Type (Bug). The user stories (#1 to #6) and QA tasks (#9 to #14) have none, and no issue uses the Test Case type. Priority is recorded with labels (`High priority`, `Medium priority`), but there is no `Low priority` label, and none of the defects #16 to #20 has a priority label yet. Severity is recorded with the `Critical`, `Major` and `Minor` labels on all five defects.
 
@@ -241,79 +236,117 @@ Ten test cases are documented in [`TEST_CASES.md`](TEST_CASES.md) and cover all 
 
 ## 4. Part C – Defect Management and Quality Control
 
-> Five defects are logged. **BUG-01 to BUG-03 are real defects** found by code review and confirmed in the source code. They have not been fixed. **BUG-04 and BUG-05 are simulated defects**, marked `[SIMULATED]` in their titles, and their "fixes" and retests are simulated workflow demonstrations, not actual code changes.
+Six defects were logged as GitHub Issues (`#16` to `#21`) by the Software Tester. **BUG-01, BUG-02, BUG-03 and BUG-06 are real defects.** BUG-01 and BUG-02 were found by code review, BUG-03 by code review, and BUG-06 during the defect workflow exercise. **BUG-04 and BUG-05 are simulated** demonstration scenarios and are labelled `[SIMULATED]`. The assignment allows simulated defects, but the group also reported the real ones so that the quality results are honest.
 
 ### 4.1 Defect Reports (Task C1)
 
-Five defects are logged as GitHub Issues (Issue Type: Bug). Each contains: title, description, steps to reproduce, expected result, actual or simulated result, severity, priority, assignee, status, and a related user story or test case.
+Each defect issue contains a description, steps to reproduce, expected result, actual result, severity, priority, assignee, status, and a related user story or test case.
 
-| Defect ID | Issue | Title | Real / Simulated | Severity | Priority | Related Story / Test Case | Assignee | Status (20 Dec 2026) |
+| Defect ID | Issue | Title | Real / Simulated | Severity | Priority | Related Story / Test Case | Assignee | Final Status |
 |---|---|---|---|---|---|---|---|---|
 | BUG-01 | #16 | Logout does not end the server session | Real | Major | High | US-02 / TC-02 | Najman | Open (To Do) |
 | BUG-02 | #17 | No limit on repeated failed login attempts | Real | Critical | High | US-02 / TC-02 | Najman | Open (To Do) |
-| BUG-03 | #18 | Conference update accepts a start date in the past | Real | Minor | Medium | US-04 / TC-04 | Najman | Open (To Do) |
-| BUG-04 | #19 | [SIMULATED] Registration confirmation message not shown | Simulated | Minor | Low | US-05 / TC-05 | Najman | Closed (Done) |
-| BUG-05 | #20 | [SIMULATED] Organiser cannot reopen registration after closing it | Simulated | Major | High | US-04 / TC-04 | Najman | Open (reopened after failed retest) |
+| BUG-03 | #18 | Conference update accepts a start date in the past | Real | Minor | Medium | US-04 / TC-04 | Najman | Done (fixed) |
+| BUG-04 | #19 | [SIMULATED] Registration confirmation message not shown | Simulated | Minor | Low | US-05 / TC-05 | Najman | Done |
+| BUG-05 | #20 | [SIMULATED] Organiser cannot reopen registration after closing it | Simulated | Major | High | US-04 / TC-04 | Najman | Done (reopened once) |
+| BUG-06 | #21 | Project workflow closes issues at Code Review instead of Done | Real (process) | Major | Medium | Project process | Najman | Done (fixed) |
 
-> **TODO:** the Priority column shows the planned priorities. Add the matching priority labels to #16 to #20 on GitHub (and create a `Low priority` label for BUG-04), or set the Priority project field. Update the Status column before submission.
+![Defect tracking](screenshots/defect-tracking.png)
 
-**Screenshot:** `screenshots/defect-tracking.png` – **TODO**
+*The project table showing all defects with status, severity, test status and story points.*
+
+**Real defects in short:**
+
+- **BUG-01:** there is no logout endpoint, so a token still works after logout until it expires (30 minutes). Found by code review. Not yet fixed.
+- **BUG-02:** the login endpoint has no rate limit or lockout, so passwords can be guessed without limit. Found by code review. Not yet fixed.
+- **BUG-03:** creating a conference rejected a past start date but updating one did not. **Fixed** by adding the check to the update (keeping the existing date is still allowed), with two new automated tests. The suite passes with 28 tests.
+- **BUG-06:** two project workflows were set to Code Review instead of Done, so issues closed before testing and closed items showed the wrong status. **Fixed** by changing the workflow settings.
 
 ### 4.2 Defect Workflow Demonstration (Task C2)
 
-**TODO:** show at least one defect moving through `To Do → In Progress → Code Review → Testing → Done`, and at least one defect that **fails verification in Testing and is returned to In Progress** (labelled `reopened`). State clearly that these transitions are simulated.
+The workflow is `To Do → In Progress → Code Review → Testing → Done`. The Developer moves items to In Progress and Code Review. The Tester moves them to Testing and then to Done.
+
+| Defect | Path | Type of evidence |
+|---|---|---|
+| BUG-04 | To Do → In Progress → Code Review → Testing → Done | Simulated defect; the workflow transitions are real and recorded in the issue timeline |
+| BUG-05 | To Do → In Progress → Code Review → Testing → **In Progress** (retest failed, label `reopened`) → Code Review → Testing → Done | Simulated defect; the failed retest ("Retest failed. Registration still closed (simulated).") and the transitions are recorded in the issue timeline |
+| BUG-03 | To Do → In Progress → Code Review → Testing → Done | Real defect, real fix, retested by the Tester |
+| BUG-06 | To Do → In Progress → Code Review → Testing → Done | Real defect, real fix (workflow settings), retested by the Tester |
+
+The timelines of BUG-04 and BUG-05 also show the BUG-06 workflow fault: before it was fixed, closing an issue or moving it to Code Review changed the status automatically, and the Tester corrected the status by hand.
+
+For the simulated defects the *fix* is a demonstration, not a code change. The workflow moves, comments and labels are real GitHub activity.
 
 ### 4.3 Defect Prioritisation (Task C3)
 
-**TODO:** select two defects with different severity levels and explain:
+The two defects compared are **BUG-02 (Critical)** and **BUG-04 (Minor, simulated)**.
 
-1. Why each was assigned its severity level.
-2. Which defect should be resolved first.
-3. How prioritisation contributes to software quality.
-4. How GitHub Projects helps the team monitor unresolved defects.
+1. **Why each severity was assigned.**
+   - BUG-02 is **Critical** because an attacker can try unlimited passwords for any account. This is a security weakness that could expose personal data and conference records, and it violates the Security quality objective.
+   - BUG-04 is **Minor** because registration still works. Only the confirmation message is missing, which is a usability inconvenience and does not damage data or security.
+2. **Which to resolve first.** BUG-02, because a Critical security defect has the highest risk and no workaround. BUG-04 can wait until the critical and major defects are handled.
+3. **How prioritisation contributes to software quality.** Fixing the highest-risk defects first reduces the chance that serious problems reach users. It also keeps limited team time focused on the quality objectives (Security first) and avoids spending effort on low-impact issues while serious ones remain open.
+4. **How GitHub Projects helps monitor unresolved defects.** The table and board show every defect's status, severity and assignee in one place. The Severity field and the `defect` filter produce the Insights charts, which show how many defects are still open by severity. Items that fail verification return to In Progress with the `reopened` label, so they do not disappear.
 
 ---
 
 ## 5. Part D – Quality Monitoring, Metrics and Reporting
 
-> **TODO:** this section is completed after the issues exist. Metric values must be calculated from the real counts in the GitHub project. They mix real and simulated defects: BUG-01 to BUG-03 are real, while BUG-04 and BUG-05 and all closures and reopenings so far are simulated. State this next to each metric.
+All values come from the project board on 20 December 2026. The data includes two simulated defects (BUG-04 and BUG-05), which are counted because they are on the board. Metric values are therefore partly based on simulated defects.
 
 ### 5.1 Quality Monitoring Charts (Task D1)
 
-At least two charts from GitHub Projects Insights (for example, Issues by Status and Issues by Type).
+Three charts were created with GitHub Projects Insights, all filtered by `label:defect` (6 defects).
 
-**Screenshot:** `screenshots/quality-charts.png` – **TODO: add charts and an explanation of what each indicates**
+![Quality charts](screenshots/quality-charts.png)
+
+| Chart | What it shows | What it indicates |
+|---|---|---|
+| Defects by Severity | Critical 1, Major 3, Minor 2 | Half of the defects are Major. There is one Critical defect (BUG-02), which needs attention first. |
+| Defects by Status | To do 2, Done 4 | Two thirds of the defects are resolved. The two open defects are BUG-01 and BUG-02. |
+| Defect Severity by Status | Open: 1 Critical and 1 Major. Done: 2 Major and 2 Minor | All remaining open defects are the most severe ones. The easy, low-severity defects were closed first, so the highest-risk work is still to do. |
 
 ### 5.2 Software Quality Metrics (Task D2)
 
 | Metric | Formula | Values | Result |
 |---|---|---|---|
-| Defect-to-Story Ratio | Total defects / total user stories | **TODO** | **TODO** |
-| Defect Closure Rate | (Closed defects / total reported defects) × 100% | **TODO** | **TODO** |
-| Defect Reopen Rate | (Reopened defects / closed defects) × 100% | **TODO** | **TODO** |
+| Defect-to-Story Ratio | Total defects / total user stories | 6 / 6 | **1.00** |
+| Defect Closure Rate | (Closed defects / total reported defects) × 100% | 4 / 6 | **66.7%** |
+| Defect Reopen Rate | (Reopened defects / closed defects) × 100% | 1 / 4 | **25%** |
 
 Notes:
 
 - The Defect-to-Story Ratio is a ratio of defects to user stories. It is not traditional defect density per unit of software size.
-- Each reopened defect is counted once in the reporting period. The Reopen Rate denominator is the defects that reached the closed state in that period.
+- Each reopened defect is counted once. The Reopen Rate denominator is the defects that reached the closed state. The reopened defect is BUG-05.
 
-**TODO:** explain the meaning of each metric and how it helps evaluate the quality management process.
+**Meaning of the metrics:**
+
+- **Defect-to-Story Ratio (1.00):** on average, there is one defect per user story. This is only a rough indicator because the team is small, two of the six defects are simulated, and one (BUG-06) is a process defect and not a product defect. Only three defects (BUG-01, BUG-02, BUG-03) are about the product code.
+- **Defect Closure Rate (66.7%):** two thirds of reported defects are closed. It measures how well the team resolves defects. The rate is lower than it could be because the two defects still open (BUG-01 and BUG-02) are real and not yet fixed.
+- **Defect Reopen Rate (25%):** one of four closed defects (BUG-05) failed its retest and was reopened. It measures the quality of fixes and testing. A low and falling rate means fixes pass verification the first time.
 
 ### 5.3 Software Quality Performance Summary (Task D3)
 
-**TODO:** address the following, distinguishing simulated results from actual project performance:
-
-1. Current status of QA activities.
-2. Number and severity of reported defects.
-3. Progress of defect resolution.
-4. Interpretation of the three metrics.
-5. Recommendations for improving the quality of the CMS.
+1. **Status of QA activities.** All six QA tasks (QA-01 to QA-06) are Done. All ten test cases pass as automated API tests (28 tests in total, 0 failures) and the 11-step manual test of the user interface passed. All six user stories are Done.
+2. **Reported defects.** Six defects were reported: 1 Critical (BUG-02), 3 Major (BUG-01, BUG-05, BUG-06) and 2 Minor (BUG-03, BUG-04). Four are real (BUG-01, BUG-02, BUG-03, BUG-06) and two are simulated (BUG-04, BUG-05).
+3. **Progress of defect resolution.** Four of six defects are Done and closed (BUG-03, BUG-04, BUG-05, BUG-06). Two are open: BUG-01 (Major) and BUG-02 (Critical).
+4. **Interpretation of the metrics.** The ratio of 1.00 and the closure rate of 66.7% show a team that finds and resolves defects, but the quality target in the SQA Plan, *open Critical and Major defects = 0*, is **not yet met** because BUG-01 and BUG-02 are still open. The reopen rate of 25% shows that one fix needed a second attempt.
+5. **Recommendations.**
+   - Fix BUG-02 first (rate limiting or temporary lockout on login), then BUG-01 (a logout endpoint that removes the session token on the server). Add automated tests for both.
+   - Add automated tests for the Angular user interface (for example end-to-end tests), because the current automated tests do not cover it.
+   - Run the test suite automatically on every push with GitHub Actions, and require a reviewed pull request before merging.
+   - Measure the Usability objective with real users. The manual test was done by the two team members only, so the 90% task completion and 4/5 rating targets have not been measured.
+   - Replace the in-memory session store with a persistent one if the application is ever run on more than one server.
 
 ---
 
 ## 6. Conclusion
 
-**TODO:** write after Parts C and D are complete. It should summarise how GitHub Projects supported quality planning, assurance, defect management, and monitoring, and state the limitations of using a proposed system and simulated results.
+GitHub Projects supported every stage of quality management in this project. The board and its Status field gave the team a clear workflow from planning to verified completion. The user stories, QA tasks and test cases were linked, so every requirement had a quality activity and a test. Defects were logged as issues with severity, priority and status, and the Insights charts and metrics showed the current quality position at a glance.
+
+The exercise also showed the value of independent testing. The Tester's work exposed a real fault in the project's own workflow settings (BUG-06), and the failed retest of BUG-05 showed how a defect is returned and tracked until it passes.
+
+**Limitations.** The CMS was built as a simplified monolith, not the proposed microservice design, and only three modules were implemented. The automated tests cover the API and business rules, not the Angular user interface or the live Supabase database. Two of the six defects are simulated, so the metrics are partly based on simulated data. The team has two members, so the metrics are small-sample indicators and not statistically reliable. Usability and performance were not measured with real users. Two real defects (BUG-01 and BUG-02) remain open, and the quality target of zero open Critical and Major defects has not been met.
 
 ## 7. References
 
@@ -324,12 +357,37 @@ Notes:
 
 ## 8. Appendix – Supporting Screenshots
 
-**TODO:** list each screenshot in `screenshots/` with a brief caption explaining what it shows.
-
 | File | Description |
 |---|---|
-| `screenshots/project-board.png` | **TODO** |
-| `screenshots/backlog.png` | **TODO** |
-| `screenshots/qa-tasks.png` | **TODO** |
-| `screenshots/defect-tracking.png` | **TODO** |
-| `screenshots/quality-charts.png` | **TODO** |
+| `screenshots/project-board.png` | The project board with the five workflow columns |
+| `screenshots/backlog.png` | The project table with the user stories and their fields |
+| `screenshots/qa-tasks.png` | The six QA task issues linked to user stories |
+| `screenshots/labels-fields.png` | The configured labels and project fields |
+| `screenshots/defect-tracking.png` | All defects with status, severity and story points |
+| `screenshots/quality-charts.png` | The three Insights charts (severity, status, severity by status) |
+| `screenshots/chart-defects-by-severity.png` | Chart: defects by severity |
+| `screenshots/chart-defects-by-status.png` | Chart: defects by status |
+| `screenshots/chart-severity-by-status.png` | Chart: defect severity by status |
+| `screenshots/app-participant.png` | The application as a participant |
+| `screenshots/app-organiser.png` | The application as an organiser |
+
+## 9. Appendix – Running the Project
+
+**Backend** (Java 21 or later, Maven): set the database connection in the `SUPABASE_DB_URL` environment variable (never commit it), then run:
+
+```
+cd backend
+mvn spring-boot:run
+```
+
+**Tests:** `mvn test` (uses an in-memory database, so no Supabase connection is needed).
+
+**Frontend** (Node.js):
+
+```
+cd frontend
+npm install
+npm start
+```
+
+Then open http://localhost:4200. Self-registration creates a participant account. An organiser account is created by setting the `role` column of a user to `ORGANISER` in the database.

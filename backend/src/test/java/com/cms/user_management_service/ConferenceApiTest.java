@@ -158,6 +158,35 @@ class ConferenceApiTest {
                 .andExpect(jsonPath("$.fieldErrors.venue").exists());
     }
 
+    // BUG-03: updating a conference must not move its start date into the past.
+    @Test
+    void tc04_updateToAPastStartDateIsRejected() throws Exception {
+        String organiser = ApiTestSupport.organiserToken(mvc, dataSource);
+        String id = ApiTestSupport.createConference(mvc, organiser);
+        String body = "{\"title\":\"Moved\",\"venue\":\"Hall\",\"startDate\":\"2000-01-01\"}";
+
+        mvc.perform(put("/api/conferences/" + id).header("Authorization", bearer(organiser))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.startDate").value("Start date cannot be in the past"));
+
+        mvc.perform(get("/api/conferences/" + id).header("Authorization", bearer(organiser)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.startDate").value(ApiTestSupport.FUTURE_DATE));
+    }
+
+    @Test
+    void tc04_updateKeepingTheSameStartDateStillWorks() throws Exception {
+        String organiser = ApiTestSupport.organiserToken(mvc, dataSource);
+        String id = ApiTestSupport.createConference(mvc, organiser);
+        String body = "{\"title\":\"Same date\",\"venue\":\"Hall\",\"startDate\":\""
+                + ApiTestSupport.FUTURE_DATE + "\"}";
+
+        mvc.perform(put("/api/conferences/" + id).header("Authorization", bearer(organiser))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+    }
+
     @Test
     void updatingAnUnknownConferenceReturns404() throws Exception {
         String organiser = ApiTestSupport.organiserToken(mvc, dataSource);

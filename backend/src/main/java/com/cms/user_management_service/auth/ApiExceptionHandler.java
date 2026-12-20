@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.cms.user_management_service.user.DuplicateEmailException;
 import com.cms.user_management_service.user.ForbiddenException;
 import com.cms.user_management_service.user.InvalidCredentialsException;
+import com.cms.user_management_service.user.TooManyLoginAttemptsException;
 import com.cms.user_management_service.user.UnauthorizedException;
 
 @RestControllerAdvice
@@ -46,6 +47,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidCredentials(InvalidCredentialsException ex) {
         return error(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", ex.getMessage());
+    }
+
+    @ExceptionHandler(TooManyLoginAttemptsException.class)
+    public ResponseEntity<Map<String, Object>> handleTooManyAttempts(TooManyLoginAttemptsException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", "TOO_MANY_ATTEMPTS");
+        body.put("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", String.valueOf(ex.getRetryAfterSeconds()))
+                .body(body);
     }
 
     @ExceptionHandler(UnauthorizedException.class)

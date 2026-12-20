@@ -13,12 +13,15 @@ public class UserService {
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final SessionStore sessionStore;
+    private final LoginAttemptLimiter loginLimiter;
     private final String dummyHash;
 
-    public UserService(UserRepository repository, PasswordEncoder passwordEncoder, SessionStore sessionStore) {
+    public UserService(UserRepository repository, PasswordEncoder passwordEncoder, SessionStore sessionStore,
+                       LoginAttemptLimiter loginLimiter) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.sessionStore = sessionStore;
+        this.loginLimiter = loginLimiter;
         // Used so that login for an unknown email takes about as long as for a known one.
         this.dummyHash = passwordEncoder.encode("not-a-real-password-1");
     }
@@ -39,18 +42,32 @@ public class UserService {
         return user;
     }
 
-    /** Returns a session token if the credentials are correct, otherwise throws InvalidCredentialsException. */
+    /**
+     * Returns a session token if the credentials are correct, otherwise throws InvalidCredentialsException.
+     * Throws TooManyLoginAttemptsException while the email is locked after repeated failures (BUG-02).
+     */
     public String login(String email, String password) {
-        Optional<User> found = repository.findByEmail(email.trim().toLowerCase());
+        String normalised = email.trim().toLowerCase();
+        loginLimiter.checkAllowed(normalised);
+
+        Optional<User> found = repository.findByEmail(normalised);
         if (found.isEmpty()) {
             passwordEncoder.matches(password, dummyHash);   // keeps the timing similar
+            loginLimiter.recordFailure(normalised);
             throw new InvalidCredentialsException();
         }
         User user = found.get();
         if (!passwordEncoder.matches(password, user.passwordHash())) {
+            loginLimiter.recordFailure(normalised);
             throw new InvalidCredentialsException();
         }
+        loginLimiter.recordSuccess(normalised);
         return sessionStore.create(user.email());
+    }
+
+    /** Ends the session on the server, so the token stops working immediately (BUG-01). */
+    public void logout(String token) {
+        sessionStore.remove(token);
     }
 
     public long sessionTtlSeconds() {
