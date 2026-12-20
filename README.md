@@ -17,7 +17,7 @@
 
 | Member | Responsibilities | Contributions |
 |---|---|---|
-| Najman | Project Manager, Developer | Set up the GitHub repository, project board, workflow, labels and custom fields. Wrote the SQA Plan and test cases. Implemented the User Management, Conference Management and Conference Registration modules (Spring Boot backend, Supabase database, Angular frontend) and the 28 automated tests. Fixed BUG-03 (date validation on conference update) and BUG-06 (project workflow settings). Moved defects through In Progress and Code Review, produced the Insights charts and metrics, and prepared this report. |
+| Najman | Project Manager, Developer | Set up the GitHub repository, project board, workflow, labels and custom fields. Wrote the SQA Plan and test cases. Implemented the User Management, Conference Management and Conference Registration modules (Spring Boot backend, Supabase database, Angular frontend) and the 33 automated tests. Fixed BUG-01 (server-side logout), BUG-02 (login attempt limit), BUG-03 (date validation on conference update) and BUG-06 (project workflow settings). Moved defects through In Progress and Code Review, produced the Insights charts and metrics, and prepared this report. |
 | Khai | Software Tester, Quality Reviewer | Logged the defect reports BUG-01 to BUG-06 (issues #16 to #21). Carried out the 11-step manual test of the user interface and recorded the results with screenshots. Retested fixes and moved the defects through Testing to Done, including the failed retest of BUG-05 that was returned to In Progress with the `reopened` label. Owner of QA tasks QA-01, QA-02 and QA-04. Reviewed the report. |
 
 ---
@@ -209,7 +209,7 @@ Ten test cases are documented in [`TEST_CASES.md`](TEST_CASES.md) and cover all 
 
 | Evidence | Result |
 |---|---|
-| Automated API tests (`mvn test`, 2026-12-20) | 28 tests run, 0 failures, 0 errors (includes tests named `tc01_` to `tc10_`, and 2 regression tests added for BUG-03) |
+| Automated API tests (`mvn test`, 2026-12-20) | 33 tests run, 0 failures, 0 errors (includes tests named `tc01_` to `tc10_`, 2 regression tests for BUG-03 and 5 tests for the BUG-01 and BUG-02 fixes) |
 | Test cases TC-01 to TC-10 | 10 Pass (automated), 0 Fail, 0 Not Tested |
 | Manual UI test by the Software Tester (11 steps) | 11 Pass |
 
@@ -230,7 +230,7 @@ The automated tests call the REST API against an in-memory H2 database. They do 
 
 *The configured labels, with the project fields shown in the table above.*
 
-> **TODO (review finding):** the issues on GitHub do not yet match this table. Only BUG-01 to BUG-05 (#16 to #20) have an Issue Type (Bug). The user stories (#1 to #6) and QA tasks (#9 to #14) have none, and no issue uses the Test Case type. Priority is recorded with labels (`High priority`, `Medium priority`), but there is no `Low priority` label, and none of the defects #16 to #20 has a priority label yet. Severity is recorded with the `Critical`, `Major` and `Minor` labels on all five defects.
+> **Note:** the SQA Plan proposes GitHub Issue Types. In the finished project the work items are separated by **labels** (`qa-task`, `bug`, `defect`), together with the project fields above, because labels can be filtered in Insights. Priority and severity are recorded with labels (`High priority`, `Medium priority`, `Low priority`, `Critical`, `Major`, `Minor`).
 
 ---
 
@@ -244,8 +244,8 @@ Each defect issue contains a description, steps to reproduce, expected result, a
 
 | Defect ID | Issue | Title | Real / Simulated | Severity | Priority | Related Story / Test Case | Assignee | Final Status |
 |---|---|---|---|---|---|---|---|---|
-| BUG-01 | #16 | Logout does not end the server session | Real | Major | High | US-02 / TC-02 | Najman | Open (To Do) |
-| BUG-02 | #17 | No limit on repeated failed login attempts | Real | Critical | High | US-02 / TC-02 | Najman | Open (To Do) |
+| BUG-01 | #16 | Logout does not end the server session | Real | Major | High | US-02 / TC-02 | Najman | Done (fixed) |
+| BUG-02 | #17 | No limit on repeated failed login attempts | Real | Critical | High | US-02 / TC-02 | Najman | Done (fixed) |
 | BUG-03 | #18 | Conference update accepts a start date in the past | Real | Minor | Medium | US-04 / TC-04 | Najman | Done (fixed) |
 | BUG-04 | #19 | [SIMULATED] Registration confirmation message not shown | Simulated | Minor | Low | US-05 / TC-05 | Najman | Done |
 | BUG-05 | #20 | [SIMULATED] Organiser cannot reopen registration after closing it | Simulated | Major | High | US-04 / TC-04 | Najman | Done (reopened once) |
@@ -257,9 +257,9 @@ Each defect issue contains a description, steps to reproduce, expected result, a
 
 **Real defects in short:**
 
-- **BUG-01:** there is no logout endpoint, so a token still works after logout until it expires (30 minutes). Found by code review. Not yet fixed.
-- **BUG-02:** the login endpoint has no rate limit or lockout, so passwords can be guessed without limit. Found by code review. Not yet fixed.
-- **BUG-03:** creating a conference rejected a past start date but updating one did not. **Fixed** by adding the check to the update (keeping the existing date is still allowed), with two new automated tests. The suite passes with 28 tests.
+- **BUG-01:** there is no logout endpoint, so a token still works after logout until it expires (30 minutes). Found by code review. **Fixed** by adding `POST /api/auth/logout`, which removes the token from the server session store, and the Angular logout now calls it.
+- **BUG-02:** the login endpoint has no rate limit or lockout, so passwords can be guessed without limit. Found by code review. **Fixed** with a login attempt limiter: after 5 wrong passwords for one email within 15 minutes, login is locked for 5 minutes (HTTP 429 with a `Retry-After` header). Five new automated tests cover both fixes.
+- **BUG-03:** creating a conference rejected a past start date but updating one did not. **Fixed** by adding the check to the update (keeping the existing date is still allowed), with two new automated tests. The suite passes with 33 tests after all three fixes.
 - **BUG-06:** two project workflows were set to Code Review instead of Done, so issues closed before testing and closed items showed the wrong status. **Fixed** by changing the workflow settings.
 
 ### 4.2 Defect Workflow Demonstration (Task C2)
@@ -303,16 +303,16 @@ Three charts were created with GitHub Projects Insights, all filtered by `label:
 | Chart | What it shows | What it indicates |
 |---|---|---|
 | Defects by Severity | Critical 1, Major 3, Minor 2 | Half of the defects are Major. There is one Critical defect (BUG-02), which needs attention first. |
-| Defects by Status | To do 2, Done 4 | Two thirds of the defects are resolved. The two open defects are BUG-01 and BUG-02. |
-| Defect Severity by Status | Open: 1 Critical and 1 Major. Done: 2 Major and 2 Minor | All remaining open defects are the most severe ones. The easy, low-severity defects were closed first, so the highest-risk work is still to do. |
+| Defects by Status | Done 6 | All six defects are resolved. No defect is open. |
+| Defect Severity by Status | Done: 1 Critical, 3 Major and 2 Minor | Every defect, including the Critical one, is closed. The earlier version of this chart (4 Done, 2 To do) showed the Critical and one Major defect still open before BUG-01 and BUG-02 were fixed. |
 
 ### 5.2 Software Quality Metrics (Task D2)
 
 | Metric | Formula | Values | Result |
 |---|---|---|---|
 | Defect-to-Story Ratio | Total defects / total user stories | 6 / 6 | **1.00** |
-| Defect Closure Rate | (Closed defects / total reported defects) × 100% | 4 / 6 | **66.7%** |
-| Defect Reopen Rate | (Reopened defects / closed defects) × 100% | 1 / 4 | **25%** |
+| Defect Closure Rate | (Closed defects / total reported defects) × 100% | 6 / 6 | **100%** |
+| Defect Reopen Rate | (Reopened defects / closed defects) × 100% | 1 / 6 | **16.7%** |
 
 Notes:
 
@@ -322,17 +322,16 @@ Notes:
 **Meaning of the metrics:**
 
 - **Defect-to-Story Ratio (1.00):** on average, there is one defect per user story. This is only a rough indicator because the team is small, two of the six defects are simulated, and one (BUG-06) is a process defect and not a product defect. Only three defects (BUG-01, BUG-02, BUG-03) are about the product code.
-- **Defect Closure Rate (66.7%):** two thirds of reported defects are closed. It measures how well the team resolves defects. The rate is lower than it could be because the two defects still open (BUG-01 and BUG-02) are real and not yet fixed.
-- **Defect Reopen Rate (25%):** one of four closed defects (BUG-05) failed its retest and was reopened. It measures the quality of fixes and testing. A low and falling rate means fixes pass verification the first time.
+- **Defect Closure Rate (100%):** all reported defects are closed. It measures how well the team resolves defects. The rate was 66.7% (4 of 6) until BUG-01 and BUG-02 were fixed and verified.
+- **Defect Reopen Rate (16.7%):** one of six closed defects (BUG-05) failed its retest and was reopened. It measures the quality of fixes and testing. A low and falling rate means fixes pass verification the first time.
 
 ### 5.3 Software Quality Performance Summary (Task D3)
 
-1. **Status of QA activities.** All six QA tasks (QA-01 to QA-06) are Done. All ten test cases pass as automated API tests (28 tests in total, 0 failures) and the 11-step manual test of the user interface passed. All six user stories are Done.
+1. **Status of QA activities.** All six QA tasks (QA-01 to QA-06) are Done. All ten test cases pass as automated API tests (33 tests in total, 0 failures) and the 11-step manual test of the user interface passed. All six user stories are Done.
 2. **Reported defects.** Six defects were reported: 1 Critical (BUG-02), 3 Major (BUG-01, BUG-05, BUG-06) and 2 Minor (BUG-03, BUG-04). Four are real (BUG-01, BUG-02, BUG-03, BUG-06) and two are simulated (BUG-04, BUG-05).
-3. **Progress of defect resolution.** Four of six defects are Done and closed (BUG-03, BUG-04, BUG-05, BUG-06). Two are open: BUG-01 (Major) and BUG-02 (Critical).
-4. **Interpretation of the metrics.** The ratio of 1.00 and the closure rate of 66.7% show a team that finds and resolves defects, but the quality target in the SQA Plan, *open Critical and Major defects = 0*, is **not yet met** because BUG-01 and BUG-02 are still open. The reopen rate of 25% shows that one fix needed a second attempt.
+3. **Progress of defect resolution.** All six defects are Done and closed. BUG-01 and BUG-02 were the last to be fixed, each with automated tests.
+4. **Interpretation of the metrics.** The ratio of 1.00 and the closure rate of 100% show a team that finds and resolves defects. The quality target in the SQA Plan, *open Critical and Major defects = 0*, is **met** because no defect is open. The reopen rate of 16.7% shows that one fix needed a second attempt.
 5. **Recommendations.**
-   - Fix BUG-02 first (rate limiting or temporary lockout on login), then BUG-01 (a logout endpoint that removes the session token on the server). Add automated tests for both.
    - Add automated tests for the Angular user interface (for example end-to-end tests), because the current automated tests do not cover it.
    - Run the test suite automatically on every push with GitHub Actions, and require a reviewed pull request before merging.
    - Measure the Usability objective with real users. The manual test was done by the two team members only, so the 90% task completion and 4/5 rating targets have not been measured.
@@ -346,7 +345,7 @@ GitHub Projects supported every stage of quality management in this project. The
 
 The exercise also showed the value of independent testing. The Tester's work exposed a real fault in the project's own workflow settings (BUG-06), and the failed retest of BUG-05 showed how a defect is returned and tracked until it passes.
 
-**Limitations.** The CMS was built as a simplified monolith, not the proposed microservice design, and only three modules were implemented. The automated tests cover the API and business rules, not the Angular user interface or the live Supabase database. Two of the six defects are simulated, so the metrics are partly based on simulated data. The team has two members, so the metrics are small-sample indicators and not statistically reliable. Usability and performance were not measured with real users. Two real defects (BUG-01 and BUG-02) remain open, and the quality target of zero open Critical and Major defects has not been met.
+**Limitations.** The CMS was built as a simplified monolith, not the proposed microservice design, and only three modules were implemented. The automated tests cover the API and business rules, not the Angular user interface or the live Supabase database. Two of the six defects are simulated, so the metrics are partly based on simulated data. The team has two members, so the metrics are small-sample indicators and not statistically reliable. Usability and performance were not measured with real users. The login attempt limit and the session store are held in memory, so they reset when the server restarts and would not work across several servers.
 
 ## 7. References
 

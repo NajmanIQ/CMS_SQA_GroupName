@@ -16,7 +16,7 @@ The selected modules are:
 
 ### Important: How These Results Were Obtained
 
-The CMS backend was built for this assignment (User Management, Conference Management and Conference Registration). On 2026-12-19 the automated backend suite was run with `mvn test`: **26 tests, 0 failures, 0 errors**. After the BUG-03 fix a second run on 2026-12-20 gave **28 tests, 0 failures, 0 errors** (one context-load test plus 27 API tests, including two regression tests for BUG-03). The first run consisted of one context-load test plus 25 API tests, and the API tests are named `tc01_...` to `tc10_...` after the test cases below.
+The CMS backend was built for this assignment (User Management, Conference Management and Conference Registration). On 2026-12-19 the automated backend suite was run with `mvn test`: **26 tests, 0 failures, 0 errors**. After the BUG-03 fix a second run on 2026-12-20 gave **28 tests, 0 failures, 0 errors** (one context-load test plus 27 API tests, including two regression tests for BUG-03). After the BUG-01 and BUG-02 fixes a third run on 2026-12-20 gave **33 tests, 0 failures, 0 errors** (five more tests for logout and the login attempt limit). The first run consisted of one context-load test plus 25 API tests, and the API tests are named `tc01_...` to `tc10_...` after the test cases below.
 
 Scope and limits of these results:
 
@@ -406,4 +406,4 @@ Coverage gaps: US-02 has a single combined test case. Further cases for wrong-ro
 
 The ten test cases provide a structured approach to evaluating the functional and quality requirements of the Conference Management System. Each test case is linked to a user story so that testing is based on defined requirements.
 
-All ten test cases were executed as automated API tests on 2026-12-19 and all passed (28 of 28 backend tests on the latest run). The results cover the API and business rules only, not the Angular UI or the live Supabase database. Any Fail result found later should be logged as a defect in GitHub Issues and linked back to the relevant test case.
+All ten test cases were executed as automated API tests on 2026-12-19 and all passed (33 of 33 backend tests on the latest run). The results cover the API and business rules only, not the Angular UI or the live Supabase database. Any Fail result found later should be logged as a defect in GitHub Issues and linked back to the relevant test case.
