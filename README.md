@@ -230,6 +230,8 @@ The automated tests call the REST API against an in-memory H2 database. They do 
 
 *The configured labels, with the project fields shown in the table above.*
 
+> **TODO (review finding):** the issues on GitHub do not yet match this table. Only BUG-01 to BUG-05 (#16 to #20) have an Issue Type (Bug). The user stories (#1 to #6) and QA tasks (#9 to #14) have none, and no issue uses the Test Case type. Priority is recorded with labels (`High priority`, `Medium priority`), but there is no `Low priority` label, and none of the defects #16 to #20 has a priority label yet. Severity is recorded with the `Critical`, `Major` and `Minor` labels on all five defects.
+
 ---
 
 ## 4. Part C – Defect Management and Quality Control
