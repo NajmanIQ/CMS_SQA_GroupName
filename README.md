@@ -386,6 +386,8 @@ docker compose exec db psql -U cms -d cms -c "UPDATE users SET role='ORGANISER' 
 
 Log out and log in again to see the organiser buttons. Stop with `Ctrl + C`; `docker compose down -v` also deletes the local data.
 
+The Docker setup was tested on 23 December 2026 (Docker Desktop on Windows): both images built, the three containers started, and a new account could be registered and could log in. The local database starts empty, so conferences are added by an organiser in the application.
+
 **Without Docker – Backend** (Java 21 or later, Maven): set the database connection in the `SUPABASE_DB_URL` environment variable (never commit it), then run:
 
 ```
