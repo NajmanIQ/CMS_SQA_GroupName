@@ -372,7 +372,21 @@ The exercise also showed the value of independent testing. The Tester's work exp
 
 ## 9. Appendix – Running the Project
 
-**Backend** (Java 21 or later, Maven): set the database connection in the `SUPABASE_DB_URL` environment variable (never commit it), then run:
+**Run everything with Docker (recommended).** Install Docker Desktop, then from the repository root:
+
+```
+docker compose up --build
+```
+
+This starts three containers: a PostgreSQL database, the Spring Boot backend (http://localhost:8080) and the Angular frontend (http://localhost:4200). No Supabase account or secret is needed, because the database runs locally with a demo password that can be changed with `POSTGRES_PASSWORD`. Open http://localhost:4200 and register an account. To make an organiser, register a user and then run (replace the email):
+
+```
+docker compose exec db psql -U cms -d cms -c "UPDATE users SET role='ORGANISER' WHERE email='you@example.com';"
+```
+
+Log out and log in again to see the organiser buttons. Stop with `Ctrl + C`; `docker compose down -v` also deletes the local data.
+
+**Without Docker – Backend** (Java 21 or later, Maven): set the database connection in the `SUPABASE_DB_URL` environment variable (never commit it), then run:
 
 ```
 cd backend
